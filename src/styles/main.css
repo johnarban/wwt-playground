@@ -62,3 +62,103 @@ fieldset > legend,
 fieldset label {
   user-select: none;
 }
+
+
+/* Let the folder view fill what's left of the overlay and scroll (either orientation).
+   #top-content may shrink below its content, #folder-viewers stretches to its height
+   and shrinks to its width, and .fv-root shrinks inside that (it already has overflow: auto). */
+#top-content {
+  min-height: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#folder-viewers {
+  display: flex;
+  flex-direction: column;
+  /* align-self: stretch; */
+  flex: 0 1 auto;
+  max-width: 100%; /* not stretched, so cap the content width or a row never overflows (and never scrolls) */
+  min-width: 0;
+  min-height: 0;
+}
+
+#folder-viewers .fv-root {
+  height: auto;
+  flex: 0 1 auto;
+  min-height: 0;
+  pointer-events: auto; /* the overlay disables them; needed for the scrollbar and gaps */
+}
+/* the overlay disables pointer events; the field needs them for focus/click on its wrapper */
+.fv-search {
+  width: min(20rem, 100%);
+  flex: 0 0 auto;
+  pointer-events: auto;
+}
+
+.fv-spatial {
+  flex: 0 0 auto;
+  pointer-events: auto;
+}
+
+/* Selected images panel (SelectionList): right side of the overlay, scrolls when long */
+#selection-panel {
+  position: absolute;
+  right: 1rem;
+  bottom: 5rem;
+  width: min(26rem, calc(100% - 2rem));
+  max-height: 45%;
+}
+
+/* Sky markers (WWTTrackedContent): a dot centred on the source, preview shown on hover */
+.sky-marker {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4fc3f7cc;
+  border: 1px solid #000a;
+  transform: translate(-50%, -50%);
+}
+
+.sky-marker.selected {
+  width: 11px;
+  height: 11px;
+  background: #fc9954;
+}
+
+.sky-preview {
+  display: none;
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 200px;
+  padding: 4px;
+  background: #000c;
+  border: 1px solid #fff6;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.8em;
+  pointer-events: none;
+}
+
+.sky-marker:hover .sky-preview {
+  display: block;
+}
+
+.sky-preview img {
+  width: 100%;
+  display: block;
+  border-radius: 2px;
+}
+
+/* holds the sky markers; same box as the WWT canvas, so their screen positions line up */
+.sky-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.marker-fov {
+  width: 12rem;
+}

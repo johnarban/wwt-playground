@@ -7,6 +7,37 @@
     <div id="main-content">
       <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
       <wwt-loader v-model="isLoading" />
+      <!-- A marker at every source; hover for a preview, click to select.
+           Off = the wrapper is display: none (out of layout) and tracking is paused (no per-frame work). -->
+      <div
+        v-show="markersOn"
+        class="sky-markers"
+      >
+      <WWTTrackedContent
+        v-for="place in allPlaces"
+        :key="placeKey(place)"
+        :place="place"
+        :label="place.get_name()"
+      >
+        <div
+          :class="['sky-marker', { selected: selected.includes(place) }]"
+          role="button"
+          tabindex="-1"
+          :aria-label="place.get_name()"
+          @click="toggleSelect(place, false)"
+          @keydown.enter="toggleSelect(place, false)"
+        >
+          <div class="sky-preview">
+            <img
+              :src="place.get_thumbnailUrl()"
+              alt=""
+              loading="lazy"
+            >
+            <div>{{ place.get_name() }}</div>
+          </div>
+        </div>
+      </WWTTrackedContent>
+      </div>
 
       <!-- This contains the splash screen content -->
       <SplashScreen
@@ -29,29 +60,75 @@
         id="wwt-overlay"
       >
         <div id="top-content">
-          <div id="left-buttons">
-            <icon-button
-              icon="book-open"
-              :color="buttonColor"
-              aria-label="toggle info sheet"
-              tooltip-location="start"
-              title="toggle info sheet"
-              @activate="() => (showInfoSheet = !showInfoSheet)"
-            >
-            </icon-button>
-          </div>
-          <div id="center-buttons"></div>
-          <div id="right-buttons">
-            <brightness-contrast
-              element=".wwtelescope-component > canvas"
-              :initial-brightness="2.5"
-              :initial-contrast="1"
+          <div
+            v-for="wtml in wtmlUrls"
+            id="folder-viewers"
+            :key="wtml"
+          > 
+            <div>{{  wtml  }}</div>
+            <FolderView
+              :root-url="wtml"
+              orientation="row"
+              thumbnail-color="black"
+              :filter="searchFilter"
+              :lazy="false"
+              :selected="selected"
+              :select-first="false"
+              flatten
+              @select="({ item, type }) => onSelect(item, type)"
+              @items="(items) => onItems(wtml, items)"
             />
-          </div>
+            </div>
         </div>
+
+        <SelectionList
+          id="selection-panel"
+          v-model="selected"
+          :visible="visible"
+          @toggle-visible="(place) => setVisible(place, !visible[placeKey(place)])"
+          @go-to="(place) => goTo(place)"
+          @remove="(place) => toggleSelect(place)"
+        />
 
         <!-- Bottom row: project / funder logos. -->
         <div id="bottom-content">
+          <v-text-field
+            v-model="searchInput"
+            class="fv-search"
+            label="Search imagesets"
+            density="compact"
+            variant="solo-filled"
+            prepend-inner-icon="mdi-magnify"
+            hide-details
+            @keydown.stop
+          />
+          <v-switch
+            v-model="spatialFilter"
+            class="fv-spatial"
+            label="Only in view"
+            density="compact"
+            color="primary"
+            hide-details
+          />
+          <v-switch
+            v-model="showMarkers"
+            class="fv-spatial"
+            label="Markers"
+            density="compact"
+            color="primary"
+            hide-details
+          />
+          <v-text-field
+            v-model.number="markerMaxFov"
+            class="fv-spatial marker-fov"
+            label="Markers below fov (deg)"
+            type="number"
+            min="0"
+            density="compact"
+            variant="solo-filled"
+            hide-details
+            @keydown.stop
+          />
           <div
             id="body-logos"
             :class="{ 'small-logos': smallSize }"
@@ -107,8 +184,9 @@
 
 <script setup lang="ts">
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { ref, reactive, computed, onMounted, nextTick, watch, type Ref } from "vue";
+import { ref, reactive, computed, onMounted, nextTick, watch, shallowRef, type Ref } from "vue";
 import { useDisplay } from "vuetify";
+import { watchThrottled, useLocalStorage } from "@vueuse/core";
 
 /* WWT imports */
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
@@ -122,12 +200,18 @@ import {
   WWTEngineStore,
   CreditLogos,
   IconButton,
+  type ItemSelectionType,
 } from "@cosmicds/vue-toolkit";
 import { D2R, R2D, H2D, R2H, H2R, D2H } from "@wwtelescope/astro";
-import { AstroCalc, WWTControl, SpaceTimeController, Settings } from "@wwtelescope/engine";
-import { SolarSystemObjects } from "@wwtelescope/engine-types";
+import { AstroCalc, WWTControl, SpaceTimeController, Settings, Place, ImageSetLayer } from "@wwtelescope/engine";
+import { SolarSystemObjects, type Thumbnail } from "@wwtelescope/engine-types";
 
-
+import FolderView from "./components/FolderView.vue";
+import SelectionList from "./components/SelectionList.vue";
+import { useLayerOrdering } from "./composables/useLayerOrdering";
+import WWTTrackedContent from "./components/WWTTrackedContent.vue";
+import { useTrackedElements } from "./composables/useTrackedElements";
+import { imagesetFor, placeKey, placeCenter, angularDistance } from "./utils/places";
 import { watchWwtContainerSize } from "./utils/wwtContainerSize.ts";
 // watchWwtContainerSize('.wwtelescope-component', '#main-content');
 
@@ -153,6 +237,8 @@ const props = withDefaults(defineProps<WwtPlaygroundProps>(), {
 
 const store = engineStore();
 useWWTKeyboardControls(store);
+// the tracked-elements singleton is owned here, so markers coming and going don't tear it down
+const trackedElements = useTrackedElements(store);
 
 /* URL params: ?kiosk=true hides outbound links; ?splash=false skips the splash. */
 const searchParams = new URLSearchParams(window.location.search);
@@ -182,6 +268,12 @@ const accentColor = ref("#306C9F");
 const accentColor2 = ref("#FC9954");
 const buttonColor = ref("#ffffff");
 
+const wtmlUrls = ref<string[]>([]);
+
+wtmlUrls.value = [
+  "./all_studies.wtml",
+];
+
 onMounted(() => {
   // Boilerplate to disable WWT and let the WebGlTest warning show if WebGL2 is not supported.
   if (webglDisabled.value) {
@@ -205,6 +297,162 @@ onMounted(() => {
     layersLoaded.value = true;
   });
 });
+
+// FolderView already loaded the WTML into the engine, so its places' imagesets are registered.
+// Folders (and FolderUp) are handled inside FolderView; we only act on places.
+// Search: keep places whose name, description, or imageset name contains the word. Folders always show.
+// Spatial: keep places whose imageset center is within fov/2 + 0.5 deg of the view center (fov = zoomDeg / 6).
+// the filter runs over thousands of items, so apply the typed text after a short pause
+const searchInput = ref("");
+const search = ref("");
+let searchTimer: number | undefined;
+watch(searchInput, (text) => {
+  clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(() => (search.value = text ?? ""), 250);
+});
+const spatialFilter = ref(false);
+const searchFilter = computed(() => {
+  const word = search.value.trim().toLowerCase();
+  const spatial = spatialFilter.value;
+  // read the camera only when "Only in view" is on, or every pan frame re-filters (and re-renders) everything
+  const ra0 = spatial ? store.raRad * R2D : 0;
+  const dec0 = spatial ? store.decRad * R2D : 0;
+  const maxDist = spatial ? (store.zoomDeg / 6 / 2 + 0.5) * D2R : 0;
+  return (item: Thumbnail) => {
+    if (!(item instanceof Place)) return true;
+    if (word) {
+      const text = `${item.get_name()} ${item.htmlDescription} ${imagesetFor(item)?.get_name() ?? ""}`;
+      if (!text.toLowerCase().includes(word)) return false;
+    }
+    if (spatial) {
+      const { ra, dec } = placeCenter(item);
+      if (angularDistance(ra, dec, ra0, dec0) > maxDist) return false;
+    }
+    return true;
+  };
+});
+
+/* All places from every folder view (deduped), for the sky markers. */
+const placesByWtml = shallowRef<Record<string, Place[]>>({});
+function onItems(wtml: string, items: Thumbnail[]) {
+  placesByWtml.value = { ...placesByWtml.value, [wtml]: items.filter((i): i is Place => i instanceof Place) };
+}
+const allPlaces = computed(() => {
+  const seen = new Set<string>();
+  return Object.values(placesByWtml.value).flat().filter((p) => {
+    const key = placeKey(p);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+});
+const showMarkers = ref(true);
+// only when zoomed in (fov = zoomDeg / 6 at most 10 deg): wider views have too many markers
+const markerMaxFov = ref(10);
+const markersOn = computed(() => showMarkers.value && !showSplashScreen.value && store.zoomDeg / 6 <= markerMaxFov.value);
+watch(markersOn, (on) => (trackedElements.paused.value = !on), { immediate: true });
+
+// Only markers near the view are moved each frame. The set is recomputed at most once a second,
+// over 1.5x the fov (fov = zoomDeg / 6) so a second of panning stays covered.
+watchThrottled(
+  () => [store.raRad, store.decRad, store.zoomDeg, markersOn.value, trackedElements.trackedElements.value.length],
+  () => {
+    if (!markersOn.value) return;
+    const ra0 = store.raRad * R2D;
+    const dec0 = store.decRad * R2D;
+    const maxDist = Math.min((store.zoomDeg / 6) * 1.5, 180) * D2R;
+    trackedElements.active.value = new Set(
+      trackedElements.trackedElements.value.filter(
+        (el) => angularDistance(el.trackedData.ra, el.trackedData.dec, ra0, dec0) <= maxDist,
+      ),
+    );
+  },
+  { throttle: 1000, leading: true, trailing: true },
+);
+
+/* Selection: each selected place gets an imageset layer that can be shown/hidden without deselecting. */
+const selected = shallowRef<Place[]>([]);
+const visible = reactive<Record<string, boolean>>({});
+const layers = new Map<string, ImageSetLayer>();
+
+// draw order follows the list: top of the list is drawn on top
+const { setOrderForLayers } = useLayerOrdering();
+function applyLayerOrder() {
+  const ordered = [...selected.value]
+    .reverse()
+    .map((p) => layers.get(placeKey(p)))
+    .filter((l): l is ImageSetLayer => l !== undefined);
+  if (ordered.length) setOrderForLayers(ordered);
+}
+watch(selected, applyLayerOrder);
+
+function goTo(place: Place, instant = false) {
+  store.gotoTarget({ place, noZoom: false, instant, trackObject: true });
+}
+
+function setVisible(place: Place, show: boolean) {
+  visible[placeKey(place)] = show;
+  layers.get(placeKey(place))?.set_enabled(show);
+}
+
+// fly: go to the place when it is selected (not from the sky markers, which are already in view)
+function toggleSelect(place: Place, fly = true) {
+  const key = placeKey(place);
+  if (selected.value.includes(place)) {
+    selected.value = selected.value.filter((p) => p !== place);
+    const layer = layers.get(key);
+    if (layer) store.deleteLayer(layer.id);
+    layers.delete(key);
+    return;
+  }
+  selected.value = [place, ...selected.value]; // newest on top
+  visible[key] = true;
+  if (fly) goTo(place);
+  const imageset = imagesetFor(place);
+  if (!imageset) return;
+  store.addImageSetLayer({ url: imageset.get_url(), mode: "preloaded", name: imageset.get_name(), goto: false })
+    .then((layer) => {
+      // deselected while loading
+      if (!selected.value.includes(place)) return store.deleteLayer(layer.id);
+      layers.set(key, layer);
+      layer.set_enabled(visible[key]);
+      applyLayerOrder();
+    });
+}
+
+function onSelect(item: Thumbnail, type: ItemSelectionType) {
+  if (!(item instanceof Place)) return;
+  // double-click just flies there (its two clicks toggled the selection off and back on)
+  if (type === "dblclick") return goTo(item, true);
+  toggleSelect(item);
+}
+
+/* Keep the selection (order + visibility) in localStorage. On reload, saved entries are restored
+   lazily: whenever more places finish loading (their imagesets registered), matching entries are
+   re-selected. Ones not found yet stay saved, so a slow WTML doesn't lose them. */
+interface SavedSelection { key: string; visible: boolean }
+const savedSelection = useLocalStorage<SavedSelection[]>("wwt-playground:selection", []);
+let pending = [...savedSelection.value]; // top of the list first
+
+watch(allPlaces, (places) => {
+  const byKey = new Map(places.map((p) => [placeKey(p), p]));
+  const found = pending.filter((e) => byKey.has(e.key));
+  if (!found.length) return;
+  pending = pending.filter((e) => !byKey.has(e.key));
+  // toggleSelect puts each new one on top, so add bottom-up to keep the saved order
+  for (const { key, visible: show } of found.reverse()) {
+    const place = byKey.get(key)!;
+    if (selected.value.includes(place)) continue;
+    toggleSelect(place, false);
+    setVisible(place, show);
+  }
+}, { immediate: true });
+
+// a getter over just the keys/visibility (a deep watch would walk the WWT objects)
+watch(
+  () => selected.value.map((p) => ({ key: placeKey(p), visible: visible[placeKey(p)] ?? true })),
+  (entries) => (savedSelection.value = [...entries, ...pending]),
+);
 
 const ready = computed(() => layersLoaded.value && positionSet.value);
 

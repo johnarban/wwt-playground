@@ -18,7 +18,8 @@ library.add(faBookOpen);
 library.add(faTimes);
 library.add(faVideo);
 library.add(faXmark);
-
+/* import the toolkit css first so that it can be easily overridden */
+import "@cosmicds/vue-toolkit/dist/vue-toolkit.css";
 import "./styles/main.css";
 
 import focusToggle from "./directives/focusToggle";

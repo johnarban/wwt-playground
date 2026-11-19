@@ -1,5 +1,5 @@
 // from the asteroids / hyg-tables branches (src/trackedElements), newer than rubin-first-look's
-import { ref, watch, onUnmounted, onMounted, type Ref } from "vue";
+import { ref, shallowRef, watch, onUnmounted, onMounted, type Ref } from "vue";
 import { WWTControl } from "@wwtelescope/engine";
 import type { engineStore } from "@wwtelescope/engine-pinia";
 import { ImageSetType } from "@wwtelescope/engine-types";
@@ -59,6 +59,10 @@ export interface UseTrackedElementsReturn {
   updateElements: () => void;
   addTrackedElement: (element: TrackedHTMLElement) => void;
   updateOffScreenElements: Ref<boolean>;
+  /** skip all position updates (e.g. while the markers are hidden); catches up when unpaused */
+  paused: Ref<boolean>;
+  /** if set, only these elements are updated each frame; the rest are hidden (null = all) */
+  active: Ref<Set<TrackedHTMLElement> | null>;
   getScreenPositionAndVisibility: (el: TrackedHTMLElement) => [ScreenPosition, boolean];
   placeElement: (_el: HTMLElement | string | null, pt: TrackedElementData, name: string) => TrackedHTMLElement;
   getMarkerLayer: () => HTMLElement | null;
@@ -82,6 +86,8 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
   const parentElementRect = ref(null as DOMRect | null);
   const resizeObserver = ref(null as ResizeObserver | null);
   const updateOffScreenElements = ref(false);
+  const paused = ref(false);
+  const active = shallowRef<Set<TrackedHTMLElement> | null>(null);
 
   const elementVisibilityCache = new Map<string, "hidden" | "visible">();
   const observer = new MutationObserver(() => {
@@ -201,6 +207,7 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
    * Updates the screen positions of all tracked elements, hiding those that are off-screen.
    */
   function updateElements() {
+    if (paused.value) return;
     if (!ready.value || parentElement.value === null) {
       console.warn("WWT Engine is not ready or parent element is not set.");
       return;
@@ -208,13 +215,15 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
     // findScreenPointForRADec throws until the background is a sky imageset (it is unset at startup)
     if (store.backgroundImageset?.get_dataSetType() !== ImageSetType.sky) return;
 
-    trackedElements.value.forEach((el) => {
+    (active.value ?? trackedElements.value).forEach((el) => {
       const [screenPos, onscreen] = getScreenPositionAndVisibility(el as TrackedHTMLElement);
 
       if (onscreen || updateOffScreenElements.value) {
         updateElementScreenPosition(el as TrackedHTMLElement, screenPos);
       }
-      el.style.display = onscreen ? "block" : "none";
+      // only write when it changes: thousands of elements, every frame
+      const display = onscreen ? "block" : "none";
+      if (el.style.display !== display) el.style.display = display;
     });
   }
 
@@ -274,6 +283,16 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
   watch(() => [store.raRad, store.decRad, store.zoomDeg, store.rollRad], updateElements);
   watch(parentElementRect, updateElements);
   watch(updateOffScreenElements, updateElements);
+  watch(paused, updateElements);
+  // hide everything outside the new active set, then place the ones inside it
+  watch(active, (now) => {
+    if (now) {
+      trackedElements.value.forEach((el) => {
+        if (!now.has(el) && el.style.display !== "none") el.style.display = "none";
+      });
+    }
+    updateElements();
+  });
 
   onMounted(() => {
     waitForWWTReady(store).then(() => {
@@ -311,6 +330,8 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
     updateElements,
     addTrackedElement,
     updateOffScreenElements,
+    paused,
+    active,
     getScreenPositionAndVisibility,
     placeElement,
     getMarkerLayer,

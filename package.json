@@ -8,11 +8,13 @@
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/vue-fontawesome": "^3.3.3",
     "@mdi/font": "^7.4.47",
+    "@vueuse/core": "^14.4.0",
     "@wwtelescope/engine": "^7.41.0",
     "@wwtelescope/engine-pinia": "^0.17.0",
     "focus-trap": "^7.0.0",
     "focus-trap-vue": "^4.1.0",
     "vue": "^3.5.44",
+    "vuedraggable": "^4.1.0",
     "vuetify": "^3.13.6"
   },
   "devDependencies": {

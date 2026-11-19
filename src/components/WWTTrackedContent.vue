@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { onMounted, ref, watch, inject } from "vue";
+import { onMounted, onBeforeUnmount, ref, watch, inject } from "vue";
 import { useTrackedElements, type TrackedHTMLElement, type Degree } from "../composables/useTrackedElements";
 
 import { Place } from "@wwtelescope/engine";
@@ -138,6 +138,11 @@ onMounted(() => {
     .catch((error) => {
       console.error(error);
     });
+});
+
+// drop it from the shared tracked list, or unmounted markers pile up there
+onBeforeUnmount(() => {
+  if (trackedElement.value) ute.removeTrackedElement(trackedElement.value);
 });
 
 function updateVisibility(visible: boolean) {

@@ -1202,6 +1202,7 @@ __metadata:
     "@vitejs/plugin-vue": "npm:^6.0.10"
     "@vue/devtools-api": "npm:^8.2.1"
     "@vue/tsconfig": "npm:^0.9.1"
+    "@vueuse/core": "npm:^14.4.0"
     "@wwtelescope/engine": "npm:^7.41.0"
     "@wwtelescope/engine-pinia": "npm:^0.17.0"
     eslint: "npm:^10.12.0"
@@ -1226,6 +1227,7 @@ __metadata:
     vue: "npm:^3.5.44"
     vue-eslint-parser: "npm:^10.4.1"
     vue-tsc: "npm:^3.3.13"
+    vuedraggable: "npm:^4.1.0"
     vuetify: "npm:^3.13.6"
   languageName: unknown
   linkType: soft
@@ -2174,7 +2176,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vueuse/core@npm:^14.3.0":
+"@vueuse/core@npm:^14.3.0, @vueuse/core@npm:^14.4.0":
   version: 14.4.0
   resolution: "@vueuse/core@npm:14.4.0"
   dependencies:
