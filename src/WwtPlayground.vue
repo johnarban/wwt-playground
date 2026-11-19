@@ -60,25 +60,112 @@
         id="wwt-overlay"
       >
         <div id="top-content">
-          <div
-            v-for="wtml in wtmlUrls"
-            id="folder-viewers"
-            :key="wtml"
-          > 
-            <div>{{  wtml  }}</div>
-            <FolderView
-              :root-url="wtml"
-              orientation="row"
-              thumbnail-color="black"
-              :filter="searchFilter"
-              :lazy="false"
-              :selected="selected"
-              :select-first="false"
-              flatten
-              @select="({ item, type }) => onSelect(item, type)"
-              @items="(items) => onItems(wtml, items)"
-            />
+          <!-- Gallery: search and the view filter apply to every WTML below -->
+          <section
+            class="ui-panel gallery-panel"
+            aria-label="Imagesets"
+          >
+            <header class="ui-panel-header">
+              <span class="ui-label">Imagesets</span>
+              <div class="ui-search">
+                <v-icon
+                  icon="mdi-magnify"
+                  size="15"
+                />
+                <input
+                  id="imageset-search"
+                  v-model="searchInput"
+                  class="ui-input"
+                  type="search"
+                  placeholder="Search names and descriptions"
+                  aria-label="Search imagesets"
+                  @keydown.stop
+                >
+              </div>
+              <label class="ui-toggle">
+                <input
+                  id="only-in-view"
+                  v-model="spatialFilter"
+                  type="checkbox"
+                >
+                <span
+                  class="ui-toggle-track"
+                  aria-hidden="true"
+                />
+                Only in view
+              </label>
+              <div class="gallery-layout">
+                <div
+                  v-if="galleryLayout === 'strip'"
+                  class="ui-segmented"
+                  role="group"
+                  aria-label="Rows"
+                >
+                  <button
+                    v-for="n in [1, 2, 3]"
+                    :key="n"
+                    :aria-pressed="galleryRows === n"
+                    :title="`${n} row${n > 1 ? 's' : ''}`"
+                    @click="galleryRows = n"
+                  >
+                    {{ n }}
+                  </button>
+                </div>
+                <div
+                  class="ui-segmented"
+                  role="group"
+                  aria-label="Layout"
+                >
+                  <button
+                    :aria-pressed="galleryLayout === 'strip'"
+                    title="Strip"
+                    @click="galleryLayout = 'strip'"
+                  >
+                    <v-icon
+                      icon="mdi-view-column-outline"
+                      size="15"
+                    />
+                  </button>
+                  <button
+                    :aria-pressed="galleryLayout === 'grid'"
+                    title="Grid"
+                    @click="galleryLayout = 'grid'"
+                  >
+                    <v-icon
+                      icon="mdi-view-grid-outline"
+                      size="15"
+                    />
+                  </button>
+                </div>
+              </div>
+            </header>
+            <div
+              v-for="wtml in wtmlUrls"
+              :key="wtml"
+              class="folder-viewer"
+            >
+              <div class="folder-viewer-label">
+                <span>{{ wtmlLabel(wtml) }}</span>
+                <span class="ui-muted">{{ wtmlCount(wtml) }}</span>
+              </div>
+              <FolderView
+                :root-url="wtml"
+                :layout="galleryLayout"
+                :rows="galleryRows"
+                background-color="transparent"
+                thumbnail-color="var(--ui-field)"
+                highlight-color="var(--ui-selected)"
+                text-color="var(--ui-text)"
+                :filter="searchFilter"
+                :lazy="false"
+                :selected="selected"
+                :select-first="false"
+                flatten
+                @select="({ item, type }) => onSelect(item, type)"
+                @items="(items) => onItems(wtml, items)"
+              />
             </div>
+          </section>
         </div>
 
         <SelectionList
@@ -92,43 +179,43 @@
 
         <!-- Bottom row: project / funder logos. -->
         <div id="bottom-content">
-          <v-text-field
-            v-model="searchInput"
-            class="fv-search"
-            label="Search imagesets"
-            density="compact"
-            variant="solo-filled"
-            prepend-inner-icon="mdi-magnify"
-            hide-details
-            @keydown.stop
-          />
-          <v-switch
-            v-model="spatialFilter"
-            class="fv-spatial"
-            label="Only in view"
-            density="compact"
-            color="primary"
-            hide-details
-          />
-          <v-switch
-            v-model="showMarkers"
-            class="fv-spatial"
-            label="Markers"
-            density="compact"
-            color="primary"
-            hide-details
-          />
-          <v-text-field
-            v-model.number="markerMaxFov"
-            class="fv-spatial marker-fov"
-            label="Markers below fov (deg)"
-            type="number"
-            min="0"
-            density="compact"
-            variant="solo-filled"
-            hide-details
-            @keydown.stop
-          />
+          <section
+            class="ui-panel markers-panel"
+            aria-label="Sky markers"
+          >
+            <label class="ui-toggle">
+              <input
+                id="show-markers"
+                v-model="showMarkers"
+                type="checkbox"
+              >
+              <span
+                class="ui-toggle-track"
+                aria-hidden="true"
+              />
+              Markers
+            </label>
+            <label
+              class="ui-inline-field"
+              for="marker-max-fov"
+            >
+              at fov ≤
+              <input
+                id="marker-max-fov"
+                v-model.number="markerMaxFov"
+                class="ui-input ui-input--num"
+                type="number"
+                min="0"
+                step="1"
+                @keydown.stop
+              >
+              °
+            </label>
+            <span
+              v-if="markersWaiting"
+              class="ui-muted"
+            >zoom in to show</span>
+          </section>
           <div
             id="body-logos"
             :class="{ 'small-logos': smallSize }"
@@ -311,6 +398,11 @@ watch(searchInput, (text) => {
   searchTimer = window.setTimeout(() => (search.value = text ?? ""), 250);
 });
 const spatialFilter = ref(false);
+
+// gallery layout (remembered per browser): a sideways strip of 1-3 rows, or a wrapping grid
+const galleryLayout = useLocalStorage<"strip" | "grid">("wwt-playground:gallery-layout", "strip");
+const galleryRows = useLocalStorage("wwt-playground:gallery-rows", 1);
+
 const searchFilter = computed(() => {
   const word = search.value.trim().toLowerCase();
   const spatial = spatialFilter.value;
@@ -337,6 +429,17 @@ const placesByWtml = shallowRef<Record<string, Place[]>>({});
 function onItems(wtml: string, items: Thumbnail[]) {
   placesByWtml.value = { ...placesByWtml.value, [wtml]: items.filter((i): i is Place => i instanceof Place) };
 }
+// gallery labels: "carina_all", "47 images" (or "12 of 47" while filtering)
+function wtmlLabel(wtml: string) {
+  return wtml.split("/").pop()?.replace(/\.wtml$/, "") ?? wtml;
+}
+function wtmlCount(wtml: string) {
+  const all = placesByWtml.value[wtml];
+  if (!all) return "loading…";
+  const shown = all.filter(searchFilter.value).length;
+  return shown === all.length ? `${all.length} images` : `${shown} of ${all.length}`;
+}
+
 const allPlaces = computed(() => {
   const seen = new Set<string>();
   return Object.values(placesByWtml.value).flat().filter((p) => {
@@ -349,6 +452,8 @@ const allPlaces = computed(() => {
 const showMarkers = ref(true);
 // only when zoomed in (fov = zoomDeg / 6 at most 10 deg): wider views have too many markers
 const markerMaxFov = ref(10);
+// markers are on but the view is too wide for them
+const markersWaiting = computed(() => showMarkers.value && store.zoomDeg / 6 > markerMaxFov.value);
 const markersOn = computed(() => showMarkers.value && !showSplashScreen.value && store.zoomDeg / 6 <= markerMaxFov.value);
 watch(markersOn, (on) => (trackedElements.paused.value = !on), { immediate: true });
 
@@ -619,10 +724,10 @@ and remember, position:absolute is still a positioned parent, so children can be
 
 #bottom-content {
   display: flex;
-  flex-direction: column;
   pointer-events: none;
-  align-items: center;
-  gap: 5px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 #bottom-content {
@@ -754,5 +859,127 @@ The default DOM structure is basically
   // height: 200px;
   // flex: 0 0 200px;
   overflow: auto;
+}
+
+/* ===== Imageset browser layout (shared ui-* tokens and classes are in styles/main.css) =====
+   Gallery strip across the top, markers controls bottom-left, selection panel bottom-right. */
+
+/* --- Layout --- */
+
+/* the gallery fills the top and scrolls sideways; #top-content may shrink below its content */
+#top-content {
+  min-height: 0;
+  max-height: 50%; // the grid layout can be tall: keep half the sky clear
+  flex-direction: column;
+}
+
+.gallery-panel {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+}
+
+.gallery-layout {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.folder-viewer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.folder-viewer + .folder-viewer {
+  border-top: 1px solid var(--ui-line);
+}
+
+.folder-viewer .fv-root {
+  height: auto;
+  min-height: 0;
+  flex: 0 1 auto;
+  pointer-events: auto;
+}
+
+.folder-viewer-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px 0;
+}
+
+/* bottom row: markers controls on the left, logos on the right */
+.markers-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 6px 10px;
+}
+
+/* Selected images panel (SelectionList): right side, above the logos; scrolls when long */
+#selection-panel {
+  position: absolute;
+  right: 1rem;
+  bottom: 4.5rem;
+  width: ~"min(22rem, calc(100% - 2rem))";
+  max-height: 45%;
+}
+
+/* --- Sky markers (WWTTrackedContent): a dot on the source, preview card on hover --- */
+
+/* holds the sky markers; same box as the WWT canvas, so their screen positions line up */
+.sky-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-marker {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ui-accent-bright);
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+}
+
+.sky-marker.selected {
+  width: 11px;
+  height: 11px;
+  background: var(--ui-selected);
+}
+
+.sky-preview {
+  display: none;
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 200px;
+  padding: 4px;
+  color: var(--ui-text);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-fs-sm);
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.sky-preview img {
+  width: 100%;
+  display: block;
+  margin-bottom: 4px;
+  border-radius: 2px;
+}
+
+.sky-marker:hover .sky-preview {
+  display: block;
 }
 </style>

@@ -16,6 +16,7 @@ declare module 'vue' {
     CloseButton: typeof import('./src/components/CloseButton.vue')['default']
     FolderView: typeof import('./src/components/FolderView.vue')['default']
     ImageCrossfadeSlider: typeof import('./src/components/ImageCrossfadeSlider.vue')['default']
+    ImagesetCard: typeof import('./src/components/ImagesetCard.vue')['default']
     Loader: typeof import('./src/components/Loader.vue')['default']
     SelectionList: typeof import('./src/components/SelectionList.vue')['default']
     SimbadResolver: typeof import('./src/components/SimbadResolver.vue')['default']

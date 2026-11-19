@@ -16,7 +16,7 @@
     </div>
     <div
       v-show="expanded"
-      class="fv-content"
+      :class="['fv-content', `fv-${layout}`]"
     >
       <div
         v-for="item of shownItems"
@@ -29,35 +29,13 @@
           :last-selected-item="lastSelectedItem"
           :select-item="selectItem"
         >
-          <div
-            :key="item.get_name()"
-            :class="['fv-item-content', isSelected(item) ? 'selected' : '']"
-            tabindex="0"
-            role="button"
-            :aria-label="item.get_name()"
-            :aria-selected="isSelected(item)"
-            @click="() => selectItem(item, 'click')"
-            @dblclick="() => selectItem(item, 'dblclick')"
-            @keydown.enter="() => selectItem(item, 'keyup')"
-            @mouseenter="(e) => onEnter(item, e)"
-            @mouseleave="onLeave"
-            @focus="(e) => onEnter(item, e)"
-            @blur="onLeave"
-          >
-            <img
-              :src="item.get_thumbnailUrl() ?? defaultThumbnail"
-              :alt="item.get_name()"
-              loading="lazy"
-            >
-            <span class="fv-item-name">
-              {{ item.get_name() }}
-            </span>
-            <FontAwesomeIcon
-              v-if="item instanceof Folder"
-              icon="folder-open"
-              class="fv-folder-icon"
-            />
-          </div>
+          <ImagesetCard
+            :item="item"
+            :selected="isSelected(item)"
+            :default-thumbnail="defaultThumbnail"
+            @select="(type) => selectItem(item, type)"
+            @preview="(el) => onHover(item, el)"
+          />
         </slot>
       </div>
     </div>
@@ -67,6 +45,7 @@
       :activator="hover?.el"
       location="bottom"
       max-width="360"
+      content-class="ui-tooltip"
     >
       <template v-if="hover">
         <div class="fv-tooltip-name">{{ hover.item.get_name() }}</div>
@@ -85,7 +64,11 @@
       v-if="loading"
       class="fv-loading"
     >
-      <v-progress-circular indeterminate />
+      <v-progress-circular
+        indeterminate
+        size="14"
+        width="2"
+      />
       <span>Loading folder contents. Please wait...</span>
     </div>
   </nav>
@@ -98,11 +81,8 @@ import { Folder, FolderUp, Place } from "@wwtelescope/engine";
 import { Thumbnail } from "@wwtelescope/engine-types";
 import type { FolderViewProps, ItemSelectionType } from "@cosmicds/vue-toolkit";
 import { engineStore } from "@wwtelescope/engine-pinia";
-import { library } from "@fortawesome/fontawesome-svg-core";
-import { faFolderOpen } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import ImagesetCard from "./ImagesetCard.vue";
 
-library.add(faFolderOpen);
 
 const items: Ref<Thumbnail[] | null> = ref<Thumbnail[]>([]);
 const lastSelectedItem: Ref<Thumbnail | null> = ref(null);
@@ -112,7 +92,15 @@ const shownItems = computed(() => items.value?.filter((item) => item instanceof 
 
 // flatten: show every place in the tree (child folders loaded too) as one list
 // selected: highlight these items (multi-select) instead of only the last one clicked
-const props = withDefaults(defineProps<FolderViewProps & { flatten?: boolean; selected?: Thumbnail[] }>(), {
+// layout: "strip" scrolls sideways in `rows` rows; "grid" wraps and scrolls down
+const props = withDefaults(defineProps<FolderViewProps & {
+  flatten?: boolean;
+  selected?: Thumbnail[];
+  layout?: "strip" | "grid";
+  rows?: number;
+}>(), {
+  layout: "strip",
+  rows: 1,
   gap: "5px",
   highlightColor: "#1671e0",
   thumbnailColor: "white",
@@ -189,14 +177,13 @@ function keyOf(item: Thumbnail): number {
 // the shared tooltip: opens after a short hover on an item
 const hover = shallowRef<{ item: Thumbnail; el: HTMLElement } | null>(null);
 let hoverTimer: number | undefined;
-function onEnter(item: Thumbnail, e: Event) {
+function onHover(item: Thumbnail, el: HTMLElement | null) {
   clearTimeout(hoverTimer);
-  const el = e.currentTarget as HTMLElement;
+  if (!el) {
+    hover.value = null;
+    return;
+  }
   hoverTimer = window.setTimeout(() => (hover.value = { item, el }), 400);
-}
-function onLeave() {
-  clearTimeout(hoverTimer);
-  hover.value = null;
 }
 
 function isSelected(item: Thumbnail): boolean {
@@ -293,7 +280,7 @@ watch(folder, (newFolder: Folder | null) => {
 });
 
 const cssVars = computed(() => ({
-  "--flex-direction": props.orientation,
+  "--rows": props.rows,
   "--background-color": props.backgroundColor,
   "--thumbnail-color": props.thumbnailColor,
   "--highlight-color": props.highlightColor,
@@ -303,124 +290,83 @@ const cssVars = computed(() => ({
 </script>
 
 <style scoped lang="less">
+/* card layout container: strip (rows, sideways) or grid (wraps, scrolls down); cards are ImagesetCard */
 .fv-root {
   width: auto;
-	height: 100%;
-  overflow-x: auto;
-  overflow-y: auto;
+  height: 100%;
+  overflow: auto;
   background: var(--background-color);
-  padding: 5px;
+  padding: 6px 8px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 
-	&::-webkit-scrollbar {
-    padding: 1px;
-    height: 3px;
-		width: 10px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.07);
+  &::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: var(--highlight-color);
-    border-radius: 10px;
-  }	
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 3px;
+  }
 }
 
 .fv-header-container {
   pointer-events: auto;
   user-select: none;
-  -ms-user-select: none;
-  -moz-user-select: none;
-  -khtml-user-select: none;
-  -webkit-user-select: none;
 }
 
 .fv-content {
-  margin: auto;
-  display: flex;
-  flex-direction: var(--flex-direction);
-  align-items: center;
-  justify-content: space-around;
+  --card-width: ~"min(116px, 22vw)";
+  display: grid;
   gap: var(--gap);
-
-  &::after {
-    content: "";
-    height: 0px;
-  }
 }
 
+/* sideways, in --rows rows (cards in a row share the tallest height) */
+.fv-strip {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), auto);
+  grid-auto-columns: var(--card-width);
+}
+
+/* wraps to the panel width, scrolls down */
+.fv-grid {
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-width), 1fr));
+}
+
+/* thousands of cards: skip rendering the ones scrolled out of view */
 .fv-item {
-  height: 100%;
-  flex-grow: 1;
+  display: flex;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 116px auto 96px;
 }
 
-.fv-item-content {
-  position: relative;
-  padding: 1px;
-  margin: 2px;
-  border: 2px solid #444;
-  background: var(--thumbnail-color);
-  border-radius: 2px;
-  width: ~"min(115px, 22vw)";
-  height: 100%;
-  color: var(--text-color);
-  cursor: pointer;
-  pointer-events: auto;
-  font-size: 10pt;
 
-  & img {
-    width: 100%;
-    height: ~"min(45px, 10.3vw)";
-    object-fit: cover;
-    border-radius: 2px;
-  }
-	
-	&:hover {
-		border: 2px solid var(--highlight-color);
-		transition: all 200ms ease-out;
-  }
-
-  &.selected {
-    border: 2px solid var(--highlight-color);
-  }
-}
-
-.fv-item-name {
-  color: var(--text-color);
-  max-width: 100%;
-  padding-left: 2px;
-  display: inline-block;
-  /* full name: wrap instead of truncating */
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.15;
-}
 
 .fv-tooltip-name {
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .fv-tooltip-description {
   margin-top: 4px;
-  font-size: 0.85em;
+  color: var(--ui-muted, #aaa);
 }
 
-.fv-folder-icon {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-}
 
 .fv-loading {
   position: absolute;
-  top: 5px;
+  top: 6px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--background-color);
-  color: var(--text-color);
-  border: 1px solid var(--text-color);
-  border-radius: 5px;
-  padding: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  color: var(--ui-text, #fff);
+  background: var(--ui-panel, #000c);
+  border: 1px solid var(--ui-line, #444);
+  border-radius: var(--ui-radius-sm, 4px);
+  font-size: var(--ui-fs-sm, 0.6875rem);
 }
+
 </style>
