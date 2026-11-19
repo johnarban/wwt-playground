@@ -21,6 +21,7 @@
       >
         <div
           :class="['sky-marker', { selected: selected.includes(place) }]"
+          :data-key="placeKey(place)"
           role="button"
           tabindex="-1"
           :aria-label="place.get_name()"
@@ -94,6 +95,18 @@
                 />
                 Only in view
               </label>
+              <button
+                class="ui-btn"
+                :disabled="!addableInView.length"
+                :title="inViewHint || 'Add every image with a marker on screen'"
+                @click="addAllInView"
+              >
+                <v-icon
+                  icon="mdi-plus-box-multiple-outline"
+                  size="15"
+                />
+                {{ addInViewLabel }}
+              </button>
               <div class="gallery-layout">
                 <div
                   v-if="galleryLayout === 'strip'"
@@ -172,17 +185,29 @@
           id="selection-panel"
           v-model="selected"
           :visible="visible"
+          :in-view="selectedInView"
           @toggle-visible="(place) => setVisible(place, !visible[placeKey(place)])"
-          @go-to="(place) => goTo(place)"
+          @go-to="(place, instant) => goTo(place, instant)"
           @remove="(place) => toggleSelect(place)"
+          @clear="clearSelection"
+          @set-all-visible="(show) => selected.forEach((place) => setVisible(place, show))"
         />
 
         <!-- Bottom row: project / funder logos. -->
         <div id="bottom-content">
+          <div class="left-stack">
+          <FaderPanel
+            v-if="selected.length"
+            :places="fadeable"
+            :opacity="opacity"
+            @set-opacity="setOpacity"
+          />
           <section
-            class="ui-panel markers-panel"
-            aria-label="Sky markers"
+            class="ui-panel sky-panel"
+            aria-label="Sky"
           >
+            <SimbadResolver />
+            <div class="markers-row">
             <label class="ui-toggle">
               <input
                 id="show-markers"
@@ -215,7 +240,9 @@
               v-if="markersWaiting"
               class="ui-muted"
             >zoom in to show</span>
+            </div>
           </section>
+          </div>
           <div
             id="body-logos"
             :class="{ 'small-logos': smallSize }"
@@ -295,6 +322,8 @@ import { SolarSystemObjects, type Thumbnail } from "@wwtelescope/engine-types";
 
 import FolderView from "./components/FolderView.vue";
 import SelectionList from "./components/SelectionList.vue";
+import SimbadResolver from "./components/SimbadResolver.vue";
+import FaderPanel from "./components/FaderPanel.vue";
 import { useLayerOrdering } from "./composables/useLayerOrdering";
 import WWTTrackedContent from "./components/WWTTrackedContent.vue";
 import { useTrackedElements } from "./composables/useTrackedElements";
@@ -403,25 +432,18 @@ const spatialFilter = ref(false);
 const galleryLayout = useLocalStorage<"strip" | "grid">("wwt-playground:gallery-layout", "strip");
 const galleryRows = useLocalStorage("wwt-playground:gallery-rows", 1);
 
-const searchFilter = computed(() => {
+// the search word: name, description, or imageset name
+const matchesSearch = computed(() => {
   const word = search.value.trim().toLowerCase();
-  const spatial = spatialFilter.value;
-  // read the camera only when "Only in view" is on, or every pan frame re-filters (and re-renders) everything
-  const ra0 = spatial ? store.raRad * R2D : 0;
-  const dec0 = spatial ? store.decRad * R2D : 0;
-  const maxDist = spatial ? (store.zoomDeg / 6 / 2 + 0.5) * D2R : 0;
-  return (item: Thumbnail) => {
-    if (!(item instanceof Place)) return true;
-    if (word) {
-      const text = `${item.get_name()} ${item.htmlDescription} ${imagesetFor(item)?.get_name() ?? ""}`;
-      if (!text.toLowerCase().includes(word)) return false;
-    }
-    if (spatial) {
-      const { ra, dec } = placeCenter(item);
-      if (angularDistance(ra, dec, ra0, dec0) > maxDist) return false;
-    }
-    return true;
-  };
+  return (place: Place) =>
+    !word || `${place.get_name()} ${place.htmlDescription} ${imagesetFor(place)?.get_name() ?? ""}`.toLowerCase().includes(word);
+});
+
+// gallery filter: search word, plus "Only in view" = the places whose markers are shown. Folders always show.
+const searchFilter = computed(() => {
+  const matches = matchesSearch.value;
+  const inView = spatialFilter.value ? new Set(shownMarkerPlaces.value) : null;
+  return (item: Thumbnail) => !(item instanceof Place) || (matches(item) && (!inView || inView.has(item)));
 });
 
 /* All places from every folder view (deduped), for the sky markers. */
@@ -436,6 +458,7 @@ function wtmlLabel(wtml: string) {
 function wtmlCount(wtml: string) {
   const all = placesByWtml.value[wtml];
   if (!all) return "loading…";
+  if (spatialFilter.value && inViewHint.value) return inViewHint.value;
   const shown = all.filter(searchFilter.value).length;
   return shown === all.length ? `${all.length} images` : `${shown} of ${all.length}`;
 }
@@ -455,6 +478,37 @@ const markerMaxFov = ref(10);
 // markers are on but the view is too wide for them
 const markersWaiting = computed(() => showMarkers.value && store.zoomDeg / 6 > markerMaxFov.value);
 const markersOn = computed(() => showMarkers.value && !showSplashScreen.value && store.zoomDeg / 6 <= markerMaxFov.value);
+
+/* "In view" = the places whose markers are on screen right now (the tracked-elements composable shows
+   those with display: block). Read after camera moves and active-set changes, at most every 500 ms. */
+const shownMarkerPlaces = shallowRef<Place[]>([]);
+const placesByKey = computed(() => new Map(allPlaces.value.map((p) => [placeKey(p), p])));
+function readShownMarkers() {
+  if (!markersOn.value) {
+    shownMarkerPlaces.value = [];
+    return;
+  }
+  const shown: Place[] = [];
+  for (const el of trackedElements.trackedElements.value) {
+    if (el.style.display !== "block") continue;
+    const key = el.querySelector<HTMLElement>(".sky-marker")?.dataset.key;
+    const place = key ? placesByKey.value.get(key) : undefined;
+    if (place) shown.push(place);
+  }
+  shownMarkerPlaces.value = shown;
+}
+watchThrottled(
+  () => [store.raRad, store.decRad, store.zoomDeg, store.rollRad, markersOn.value, trackedElements.active.value],
+  () => nextTick(readShownMarkers), // after the composable has placed the markers for this frame
+  { throttle: 500, leading: true, trailing: true },
+);
+
+// why there's no in-view list right now (markers off, or zoomed out past the marker limit)
+const inViewHint = computed(() => {
+  if (!showMarkers.value) return "turn on markers to list what's in view";
+  if (store.zoomDeg / 6 > markerMaxFov.value) return `zoom in below ${markerMaxFov.value}° to list what's in view`;
+  return "";
+});
 watch(markersOn, (on) => (trackedElements.paused.value = !on), { immediate: true });
 
 // Only markers near the view are moved each frame. The set is recomputed at most once a second,
@@ -491,13 +545,54 @@ function applyLayerOrder() {
 }
 watch(selected, applyLayerOrder);
 
+// which selected places have their center on screen (same rule as the markers), every 500 ms at most;
+// computed directly (selections are small) so it also works when markers are off
+const selectedInView = shallowRef(new Set<string>());
+const fadeable = computed(() =>
+  selected.value.filter((p) => visible[placeKey(p)] && selectedInView.value.has(placeKey(p))),
+);
+function readSelectedInView() {
+  const canvas = document.querySelector(".wwtelescope-component canvas");
+  const w = canvas?.clientWidth ?? 0;
+  const h = canvas?.clientHeight ?? 0;
+  const ra0 = store.raRad * R2D;
+  const dec0 = store.decRad * R2D;
+  const keys = new Set<string>();
+  try {
+    for (const place of selected.value) {
+      const { ra, dec } = placeCenter(place);
+      if (angularDistance(ra, dec, ra0, dec0) > Math.PI / 2) continue; // far side of the sky
+      const { x, y } = store.findScreenPointForRADec({ ra, dec });
+      if (x >= 0 && y >= 0 && x <= w && y <= h) keys.add(placeKey(place));
+    }
+  } catch {
+    // not in sky mode (findScreenPointForRADec throws): nothing is "in view"
+  }
+  selectedInView.value = keys;
+}
+watchThrottled(() => [store.raRad, store.decRad, store.zoomDeg, store.rollRad, selected.value], readSelectedInView, {
+  throttle: 500,
+  leading: true,
+  trailing: true,
+});
+
+// Not store.gotoTarget: it also makes the place's imageset the foreground, which then shows
+// even when that image's layer is hidden. Fly to the place's position and its own zoom instead.
 function goTo(place: Place, instant = false) {
-  store.gotoTarget({ place, noZoom: false, instant, trackObject: true });
+  const zoomDeg = place.get_zoomLevel() || 6; // a 1 deg view if the WTML has no ZoomLevel
+  store.gotoRADecZoom({ raRad: place.get_RA() * H2R, decRad: place.get_dec() * D2R, zoomDeg, instant });
 }
 
 function setVisible(place: Place, show: boolean) {
   visible[placeKey(place)] = show;
   layers.get(placeKey(place))?.set_enabled(show);
+}
+
+// per-image layer opacity (0-1); the fader shows the selected images that are shown and on screen
+const opacity = reactive<Record<string, number>>({});
+function setOpacity(place: Place, value: number) {
+  opacity[placeKey(place)] = value;
+  layers.get(placeKey(place))?.set_opacity(value);
 }
 
 // fly: go to the place when it is selected (not from the sky markers, which are already in view)
@@ -521,8 +616,31 @@ function toggleSelect(place: Place, fly = true) {
       if (!selected.value.includes(place)) return store.deleteLayer(layer.id);
       layers.set(key, layer);
       layer.set_enabled(visible[key]);
+      layer.set_opacity(opacity[key] ?? 1);
       applyLayerOrder();
     });
+}
+
+/* "Add all in view": the unselected places whose markers are shown (and match the search). */
+const addableInView = computed(() => {
+  const matches = matchesSearch.value;
+  return shownMarkerPlaces.value.filter((p) => matches(p) && !selected.value.includes(p));
+});
+const addInViewLabel = computed(() => {
+  if (inViewHint.value) return "Add all in view";
+  return `Add all in view (${addableInView.value.length})`;
+});
+function addAllInView() {
+  readShownMarkers(); // the markers shown at the click
+  const toAdd = addableInView.value;
+  if (!toAdd.length) return;
+  // added bottom-up, so they keep the gallery's order at the top of the list
+  for (const place of [...toAdd].reverse()) toggleSelect(place, false);
+}
+
+// deselect everything (removes each image's layer too)
+function clearSelection() {
+  for (const place of [...selected.value]) toggleSelect(place);
 }
 
 function onSelect(item: Thumbnail, type: ItemSelectionType) {
@@ -535,7 +653,7 @@ function onSelect(item: Thumbnail, type: ItemSelectionType) {
 /* Keep the selection (order + visibility) in localStorage. On reload, saved entries are restored
    lazily: whenever more places finish loading (their imagesets registered), matching entries are
    re-selected. Ones not found yet stay saved, so a slow WTML doesn't lose them. */
-interface SavedSelection { key: string; visible: boolean }
+interface SavedSelection { key: string; visible: boolean; opacity?: number }
 const savedSelection = useLocalStorage<SavedSelection[]>("wwt-playground:selection", []);
 let pending = [...savedSelection.value]; // top of the list first
 
@@ -545,17 +663,19 @@ watch(allPlaces, (places) => {
   if (!found.length) return;
   pending = pending.filter((e) => !byKey.has(e.key));
   // toggleSelect puts each new one on top, so add bottom-up to keep the saved order
-  for (const { key, visible: show } of found.reverse()) {
+  for (const { key, visible: show, opacity: saved } of found.reverse()) {
     const place = byKey.get(key)!;
     if (selected.value.includes(place)) continue;
     toggleSelect(place, false);
     setVisible(place, show);
+    if (saved != null) setOpacity(place, saved);
   }
 }, { immediate: true });
 
 // a getter over just the keys/visibility (a deep watch would walk the WWT objects)
 watch(
-  () => selected.value.map((p) => ({ key: placeKey(p), visible: visible[placeKey(p)] ?? true })),
+  () =>
+    selected.value.map((p) => ({ key: placeKey(p), visible: visible[placeKey(p)] ?? true, opacity: opacity[placeKey(p)] ?? 1 })),
   (entries) => (savedSelection.value = [...entries, ...pending]),
 );
 
@@ -914,12 +1034,32 @@ The default DOM structure is basically
 }
 
 /* bottom row: markers controls on the left, logos on the right */
-.markers-panel {
+// bottom-left column: the opacity fader above the sky panel (go to + markers)
+.left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: ~"min(24rem, 100%)";
+  max-height: 100%;
+  pointer-events: none;
+
+  .fader {
+    max-height: 40vh;
+  }
+}
+
+.sky-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.markers-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
-  padding: 6px 10px;
 }
 
 /* Selected images panel (SelectionList): right side, above the logos; scrolls when long */
@@ -927,7 +1067,7 @@ The default DOM structure is basically
   position: absolute;
   right: 1rem;
   bottom: 4.5rem;
-  width: ~"min(22rem, calc(100% - 2rem))";
+  width: ~"min(24rem, calc(100% - 2rem))";
   max-height: 45%;
 }
 

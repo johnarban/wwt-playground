@@ -8,9 +8,37 @@
     <header class="sl-header ui-panel-header">
       <span class="ui-label">Selected <span class="sl-count ui-muted">{{ places.length }}</span></span>
       <span
-        v-if="places.length > 1"
-        class="ui-muted"
-      >top draws on top</span>
+        v-if="inViewCount"
+        class="sl-in-view-count ui-muted"
+      ><span
+        class="sl-dot"
+        aria-hidden="true"
+      />{{ inViewCount }} in view</span>
+      <div
+        v-if="places.length"
+        class="sl-bulk"
+      >
+        <button
+          class="sl-bulk-btn"
+          @click="emit('set-all-visible', !anyVisible)"
+        >
+          <v-icon
+            :icon="anyVisible ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+            size="14"
+          />
+          {{ anyVisible ? "Hide all" : "Show all" }}
+        </button>
+        <button
+          :class="['sl-bulk-btn', { confirming }]"
+          @click="clearAll"
+        >
+          <v-icon
+            icon="mdi-delete-outline"
+            size="14"
+          />
+          {{ confirming ? "Click again to clear" : "Clear all" }}
+        </button>
+      </div>
     </header>
 
     <p
@@ -20,6 +48,9 @@
       Click an image in the gallery, or a marker on the sky, to add it here.
     </p>
 
+    <!-- a row's double-click (go there instantly) is a mouse shortcut; its Go to button is the keyboard path.
+         No comments inside #item: vuedraggable needs exactly one child there. -->
+    <!-- eslint-disable vuejs-accessibility/no-static-element-interactions -->
     <draggable
       v-else
       v-model="places"
@@ -27,20 +58,34 @@
       handle=".sl-handle"
       ghost-class="sl-ghost"
       class="sl-list"
+      role="list"
     >
       <template #item="{ element: place, index }">
-        <div :class="['sl-row', { 'is-hidden': !visible[placeKey(place)] }]">
+        <div
+          :class="['sl-row', { 'is-hidden': !visible[placeKey(place)] }]"
+          role="listitem"
+          @dblclick="emit('go-to', place, true)"
+        >
           <v-icon
             class="sl-handle"
             icon="mdi-grid"
             size="14"
             aria-label="Drag to reorder"
           />
-          <img
-            class="sl-thumb"
-            :src="place.get_thumbnailUrl()"
-            alt=""
-          >
+          <div class="sl-thumb-wrap">
+            <img
+              class="sl-thumb"
+              :src="place.get_thumbnailUrl()"
+              alt=""
+            >
+            <span
+              v-if="inView.has(placeKey(place))"
+              class="sl-dot sl-thumb-dot"
+              role="img"
+              aria-label="In view"
+              title="In view"
+            />
+          </div>
           <div
             class="sl-text"
             :title="place.get_name()"
@@ -54,6 +99,18 @@
             </div>
           </div>
           <div class="sl-actions">
+            <button
+              class="sl-btn"
+              aria-label="Move to top"
+              title="Move to top"
+              :disabled="index === 0"
+              @click="moveTo(index, 0)"
+            >
+              <v-icon
+                icon="mdi-arrow-collapse-up"
+                size="15"
+              />
+            </button>
             <div class="sl-order">
               <button
                 class="sl-btn sl-btn--half"
@@ -79,7 +136,7 @@
               </button>
             </div>
             <button
-              class="sl-btn sl-on-hover"
+              class="sl-btn"
               aria-label="Go to"
               title="Go to"
               @click="emit('go-to', place)"
@@ -90,7 +147,7 @@
               />
             </button>
             <button
-              class="sl-btn sl-on-hover"
+              class="sl-btn"
               aria-label="Remove"
               title="Remove"
               @click="emit('remove', place)"
@@ -115,6 +172,7 @@
         </div>
       </template>
     </draggable>
+    <!-- eslint-enable vuejs-accessibility/no-static-element-interactions -->
 
     <footer class="sl-export">
       <input
@@ -141,26 +199,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import draggable from "vuedraggable";
 import { Place } from "@wwtelescope/engine";
 import { imagesetFor, placeKey } from "../utils/places";
 
 // the order here is the layer order: top of the list is drawn on top
 const places = defineModel<Place[]>({ required: true });
-defineProps<{ visible: Record<string, boolean> }>();
+// inView: keys (placeKey) of the selected places whose centers are on screen
+const props = defineProps<{ visible: Record<string, boolean>; inView: Set<string> }>();
+const anyVisible = computed(() => places.value.some((p) => props.visible[placeKey(p)]));
+const inViewCount = computed(() => places.value.filter((p) => props.inView.has(placeKey(p))).length);
 const emit = defineEmits<{
   "toggle-visible": [place: Place];
-  "go-to": [place: Place];
+  "go-to": [place: Place, instant?: boolean]; // double-clicking a row goes instantly
   remove: [place: Place];
+  clear: [];
+  "set-all-visible": [visible: boolean];
 }>();
 
-function move(index: number, delta: number) {
+// clearing can't be undone: the first click arms it for 3 s, the second clears
+const confirming = ref(false);
+let confirmTimer: number | undefined;
+function clearAll() {
+  clearTimeout(confirmTimer);
+  if (confirming.value) {
+    confirming.value = false;
+    emit("clear");
+    return;
+  }
+  confirming.value = true;
+  confirmTimer = window.setTimeout(() => (confirming.value = false), 3000);
+}
+
+function moveTo(from: number, to: number) {
   const list = [...places.value];
-  const [place] = list.splice(index, 1);
-  list.splice(index + delta, 0, place);
+  const [place] = list.splice(from, 1);
+  list.splice(to, 0, place);
   places.value = list;
 }
+const move = (index: number, delta: number) => moveTo(index, index + delta);
 
 /* Export the selection as a WTML folder, using the engine's own Place writer (asXml). */
 const wtmlName = ref("Comparison");
@@ -189,7 +267,7 @@ ${xml}
 }
 
 .sl-header {
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 
@@ -210,6 +288,19 @@ ${xml}
   min-height: 0;
   overflow-y: auto;
   padding-block: 2px;
+  /* keep a slim lane for the scrollbar so it never sits on the row buttons */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 3px;
+  }
 }
 
 .sl-row {
@@ -235,11 +326,72 @@ ${xml}
 .sl-handle {
   cursor: grab;
   color: var(--ui-muted);
-  opacity: 0.35;
+  opacity: 0.6;
 
   .sl-row:hover & {
-    opacity: 0.9;
+    opacity: 1;
   }
+}
+
+/* header bulk actions: small text buttons, right-aligned */
+.sl-bulk {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+
+.sl-bulk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-fs-sm);
+  color: var(--ui-muted);
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--ui-text);
+    background: var(--ui-hover);
+  }
+
+  &.confirming {
+    color: #fff;
+    background: #a33a3a;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--ui-accent-bright);
+    outline-offset: 1px;
+  }
+}
+
+
+.sl-in-view-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ui-text);
+}
+
+/* "in view": a small accent dot (on the thumbnail corner, and in the header count) */
+.sl-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ui-accent-bright);
+  box-shadow: 0 0 0 1.5px rgba(10, 14, 22, 0.9);
+}
+
+.sl-thumb-wrap {
+  position: relative;
+}
+
+.sl-thumb-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
 }
 
 .sl-thumb {
@@ -309,18 +461,6 @@ ${xml}
   height: 14px;
 }
 
-/* reorder / go to / remove only show on the row being pointed at (or focused); the eye always shows */
-.sl-order,
-.sl-on-hover {
-  opacity: 0;
-  transition: opacity 120ms ease-out;
-
-  .sl-row:hover &,
-  .sl-row:focus-within & {
-    opacity: 1;
-  }
-}
-
 .sl-eye {
   color: var(--ui-text);
 }
@@ -340,10 +480,4 @@ ${xml}
 
 
 
-@media (prefers-reduced-motion: reduce) {
-  .sl-order,
-  .sl-on-hover {
-    transition: none;
-  }
-}
 </style>

@@ -14,6 +14,7 @@ declare module 'vue' {
     BrightnessContrast: typeof import('./src/components/BrightnessContrast.vue')['default']
     ClosableDialog: typeof import('./src/components/ClosableDialog.vue')['default']
     CloseButton: typeof import('./src/components/CloseButton.vue')['default']
+    FaderPanel: typeof import('./src/components/FaderPanel.vue')['default']
     FolderView: typeof import('./src/components/FolderView.vue')['default']
     ImageCrossfadeSlider: typeof import('./src/components/ImageCrossfadeSlider.vue')['default']
     ImagesetCard: typeof import('./src/components/ImagesetCard.vue')['default']

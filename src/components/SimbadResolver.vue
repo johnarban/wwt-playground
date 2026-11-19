@@ -1,123 +1,115 @@
 <template>
-  <div id="simbad-resolver">
-    <v-text-field
-      v-model="name"
-      :class="['simbad-resolver-text-field', success ? 'resolved' : 'not-resolved']"
-      style="pointer-events: auto"
-      label="Object name"
-      density="compact"
-      :bg-color="success ? 'green' : 'black'"
-      variant="outlined"
-      :error-messages="errorMessage"
-      persistent-hint
-      hint="Press [Enter] to search"
-      autocorrect="off"
-      @keyup.enter="resolveName"
-      @keydown.stop
+  <!-- Go to an object (resolved by Sesame: SIMBAD, NED, VizieR) or to typed coordinates. -->
+  <form
+    class="go-to"
+    @submit.prevent="search"
+  >
+    <div class="ui-search">
+      <v-icon
+        :icon="state === 'searching' ? 'mdi-loading mdi-spin' : 'mdi-crosshairs'"
+        size="15"
+      />
+      <input
+        id="go-to-target"
+        v-model="query"
+        class="ui-input"
+        type="search"
+        placeholder="Go to: M42, NGC 3372, or 83.82 -5.39"
+        aria-label="Go to an object name or coordinates"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        @keydown.stop
+      >
+    </div>
+    <p
+      v-if="message"
+      :class="['go-to-status', state]"
+      aria-live="polite"
     >
-    </v-text-field>
-    <v-btn
-      v-if="button"
-      :loading="searching"
-      :color="buttonColor"
-      text="Search"
-      type="Submit"
-      density="comfortable"
-      class="mt-1"
-      @click="() => resolveName()"
-    ></v-btn>
-  </div>
+      {{ message }}
+    </p>
+  </form>
 </template>
+
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import { sesameNameResolver, simbadNameResolver, ResolvedObject } from "@/name_resolution";
+import { ref } from "vue";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { D2R } from "@wwtelescope/astro";
+import { resolveName, parseCoordinates, NotFoundError, type ResolvedObject } from "@/name_resolution";
+
+const props = withDefaults(defineProps<{ goto?: boolean }>(), { goto: true });
+const emit = defineEmits<{ resolved: [value: ResolvedObject] }>();
 
 const store = engineStore();
+const query = ref("");
+const state = ref<"idle" | "searching" | "found" | "error">("idle");
+const message = ref("");
 
-interface SesameResolverComonentProps {
-  goto?: boolean;
-  button?: boolean;
-  buttonColor?: string;
+const fmt = (v: number) => v.toFixed(4);
+
+// frame the object: twice its size when Sesame/SIMBAD knows it, otherwise a 1 deg view (fov = zoomDeg / 6)
+function goTo(o: ResolvedObject) {
+  const fovDeg = o.size ? Math.min(Math.max(o.size * 2, 0.05), 60) : 1;
+  store.gotoRADecZoom({ raRad: o.raDeg! * D2R, decRad: o.decDeg! * D2R, zoomDeg: fovDeg * 6, instant: false });
 }
-const props = withDefaults(defineProps<SesameResolverComonentProps>(), {
-  goto: false,
-  button: false,
-  buttonColor: "on-surface",
-});
 
-const emits = defineEmits<{
-  resolved: [value: ResolvedObject];
-}>();
+async function search() {
+  const text = query.value.trim();
+  if (!text) return;
 
-const name = ref<string | null>(null);
-const details = ref<ResolvedObject | null>(null);
-const errorMessage = ref("");
-
-const resolver: "sesame" | "simbad" | "fallback" = "fallback";
-const searching = ref(false);
-function simbadWithSesameFallback(name) {
-  return simbadNameResolver(name).catch(() => sesameNameResolver(name));
-}
-const resolvers = {
-  sesame: sesameNameResolver,
-  simbad: simbadNameResolver,
-  fallback: simbadWithSesameFallback,
-};
-
-function goTo(object: ResolvedObject) {
-  if (object?.raDeg != null && object?.decDeg != null) {
-    // 0 is a valid ra/dec
-    console.log(`Going to ${object.raDeg}d ${object.decDeg}d`);
-    store.gotoRADecZoom({
-      raRad: object.raDeg * D2R,
-      decRad: object.decDeg * D2R,
-      zoomDeg: 30,
-      instant: false,
-    });
+  const coords = parseCoordinates(text);
+  if (coords) {
+    state.value = "found";
+    message.value = `RA ${fmt(coords.raDeg)}°, Dec ${fmt(coords.decDeg)}°`;
+    emit("resolved", coords);
+    if (props.goto) goTo(coords);
+    return;
   }
-}
 
-const success = ref(false);
-watch(success, (s) => {
-  if (s) {
-    setTimeout(() => {
-      success.value = false;
-    }, 2000);
-  }
-});
-
-function resolveName() {
-  console.log(`resolving ${name.value}`);
-  errorMessage.value = "";
-  if (name.value) {
-    searching.value = true;
-    resolvers[resolver](name.value)
-      .then((d) => {
-        details.value = d;
-        emits("resolved", d);
-        searching.value = false;
-        success.value = true;
-        if (props.goto) {
-          goTo(d);
-        }
-      })
-      .catch((e) => {
-        console.log(e);
-        searching.value = false;
-        errorMessage.value = "Could not find object";
-      });
+  state.value = "searching";
+  message.value = `Looking up “${text}”…`;
+  try {
+    const o = await resolveName(text);
+    state.value = "found";
+    message.value = [o.oname, o.otype, `${fmt(o.raDeg!)}°, ${fmt(o.decDeg!)}°`, o.source && `via ${o.source}`].filter(Boolean).join(" · ");
+    emit("resolved", o);
+    if (props.goto) goTo(o);
+  } catch (e) {
+    state.value = "error";
+    message.value =
+      e instanceof NotFoundError
+        ? `No object named “${text}”. Check the spelling, or type coordinates (RA Dec in degrees, or hh:mm:ss ±dd:mm:ss).`
+        : "Couldn’t reach the CDS name service or its mirrors. Check your connection and try again.";
   }
 }
 </script>
-<style lang="css">
-#simbad-resolver {
+
+<style lang="less">
+.go-to {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1em;
-  max-width: 400px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  .ui-search {
+    flex: 1 1 auto;
+  }
+}
+
+.go-to-status {
+  margin: 0;
+  font-size: var(--ui-fs-sm);
+  color: var(--ui-muted);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+
+  &.found {
+    color: var(--ui-text);
+  }
+
+  &.error {
+    color: #f2a7a7;
+  }
 }
 </style>

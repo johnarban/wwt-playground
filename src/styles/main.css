@@ -307,3 +307,49 @@ fieldset label {
     transition: none;
   }
 }
+
+/* range slider: slim track, filled thumb in the accent */
+.ui-range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ui-range::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ui-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--ui-accent-bright);
+  border: 1px solid rgba(10, 14, 22, 0.9);
+}
+
+.ui-range::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ui-accent-bright);
+  border: 1px solid rgba(10, 14, 22, 0.9);
+}
+
+.ui-range:focus-visible {
+  outline: 1px solid var(--ui-accent-bright);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
