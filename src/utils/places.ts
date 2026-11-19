@@ -22,3 +22,14 @@ export function angularDistance(ra1: number, dec1: number, ra2: number, dec2: nu
   const cos = Math.sin(d1) * Math.sin(d2) + Math.cos(d1) * Math.cos(d2) * Math.cos(a1 - a2);
   return Math.acos(Math.min(1, Math.max(-1, cos)));
 }
+
+/** A WTML folder of these places, written with the engine's own Place writer (asXml). */
+export function toWtml(name: string, places: Place[]): string {
+  const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const xml = places.map((p) => p.asXml().replace(/^<\?xml[^>]*>\s*/, "")).join("\n");
+  return `<?xml version='1.0' encoding='UTF-8'?>
+<Folder Name="${attr(name)}" Group="Explorer" Searchable="True" Type="Sky" Browseable="True">
+${xml}
+</Folder>
+`;
+}

@@ -77,7 +77,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch, type Ref } from "vue";
 import { VProgressCircular } from "vuetify/components";
-import { Folder, FolderUp, Place } from "@wwtelescope/engine";
+import { Folder, FolderUp, Imageset, Place } from "@wwtelescope/engine";
 import { Thumbnail } from "@wwtelescope/engine-types";
 import type { FolderViewProps, ItemSelectionType } from "@cosmicds/vue-toolkit";
 import { engineStore } from "@wwtelescope/engine-pinia";
@@ -93,7 +93,7 @@ const shownItems = computed(() => items.value?.filter((item) => item instanceof 
 // flatten: show every place in the tree (child folders loaded too) as one list
 // selected: highlight these items (multi-select) instead of only the last one clicked
 // layout: "strip" scrolls sideways in `rows` rows; "grid" wraps and scrolls down
-const props = withDefaults(defineProps<FolderViewProps & {
+const props = withDefaults(defineProps<Omit<FolderViewProps, "orientation"> & {
   flatten?: boolean;
   selected?: Thumbnail[];
   layout?: "strip" | "grid";
@@ -106,7 +106,6 @@ const props = withDefaults(defineProps<FolderViewProps & {
   thumbnailColor: "white",
   backgroundColor: "black",
   textColor: "white",
-  orientation: "column",
   startExpanded: true,
   selectFirst: true,
   lazy: true,
@@ -157,13 +156,14 @@ async function allItems(folder: Folder, visited: Set<string>): Promise<Thumbnail
     visited.add(url);
     return allItems(await store.loadImageCollection({ url, loadChildFolders: false }), visited);
   }));
-  return lists.flat();
+  return ([] as Thumbnail[]).concat(...lists); // not .flat(): lib is ES2017 (legacy build)
 }
 
 // Dedup on get_url. A Place's own Url is usually empty, so use its imageset's.
 function itemUrl(item: Thumbnail): string {
   const imageset = item instanceof Place ? (item.get_studyImageset() ?? item.get_backgroundImageset()) : null;
-  return imageset?.get_url() || item.get_url() || item.get_name();
+  const ownUrl = item instanceof Folder || item instanceof Imageset ? item.get_url() : ""; // Thumbnail's type has no get_url
+  return imageset?.get_url() || ownUrl || item.get_name();
 }
 
 // stable per-object keys, so filtering removes items instead of re-patching every one by index

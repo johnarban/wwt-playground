@@ -81,7 +81,7 @@ async function fromMirrors<T>(service: Service, mirrors: string[], url: (base: s
       console.warn(`${service} mirror ${base} failed`, e);
     }
   }
-  throw new Error(`No ${service} mirror responded`, { cause: lastError });
+  throw new Error(`No ${service} mirror responded (last error: ${lastError})`);
 }
 
 /* ---- SIMBAD name resolver (JSON) ---- */
@@ -97,7 +97,7 @@ interface SimbadNameResolverJSON {
 
 function readSimbadJson(text: string): ResolvedObject {
   // "!! 'name': No known catalog could be found" is SIMBAD's not-found answer
-  if (text.trimStart().startsWith("!!")) throw new NotFoundError(text.trim());
+  if (/^\s*!!/.test(text)) throw new NotFoundError(text.trim());
   const json = JSON.parse(text) as SimbadNameResolverJSON | SimbadNameResolverJSON[]; // not JSON = broken mirror
   const obj = Array.isArray(json) ? json[0] : json;
   if (obj?.ra == null || obj?.dec == null) throw new NotFoundError("no coordinates");

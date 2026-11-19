@@ -20,7 +20,7 @@
         :label="place.get_name()"
       >
         <div
-          :class="['sky-marker', { selected: selected.includes(place) }]"
+          :class="['sky-marker', { selected: activeKeys.has(placeKey(place)) }]"
           :data-key="placeKey(place)"
           role="button"
           tabindex="-1"
@@ -171,7 +171,7 @@
                 text-color="var(--ui-text)"
                 :filter="searchFilter"
                 :lazy="false"
-                :selected="selected"
+                :selected="gallerySelected"
                 :select-first="false"
                 flatten
                 @select="({ item, type }) => onSelect(item, type)"
@@ -181,17 +181,63 @@
           </section>
         </div>
 
-        <SelectionList
-          id="selection-panel"
-          v-model="selected"
-          :visible="visible"
-          :in-view="selectedInView"
-          @toggle-visible="(place) => setVisible(place, !visible[placeKey(place)])"
-          @go-to="(place, instant) => goTo(place, instant)"
-          @remove="(place) => toggleSelect(place)"
-          @clear="clearSelection"
-          @set-all-visible="(show) => selected.forEach((place) => setVisible(place, show))"
-        />
+        <!-- Selection lists: each one builds a WTML. New picks go into the active list. -->
+        <div class="selection-stack">
+          <div class="ui-panel selection-toolbar">
+            <span class="ui-label">Lists</span>
+            <span
+              v-if="loadError"
+              class="load-error"
+              role="alert"
+            >{{ loadError }}</span>
+            <button
+              class="ui-btn"
+              @click="newList()"
+            >
+              <v-icon
+                icon="mdi-playlist-plus"
+                size="15"
+              />
+              New list
+            </button>
+            <button
+              class="ui-btn"
+              title="Load a WTML file into a new list"
+              @click="wtmlFileInput?.click()"
+            >
+              <v-icon
+                icon="mdi-folder-open-outline"
+                size="15"
+              />
+              Load WTML
+            </button>
+            <input
+              ref="wtmlFileInput"
+              type="file"
+              accept=".wtml,.xml"
+              aria-label="WTML file"
+              hidden
+              @change="onWtmlFile"
+            >
+          </div>
+          <SelectionList
+            v-for="list in lists"
+            :key="list.id"
+            v-model="list.places"
+            v-model:name="list.name"
+            v-model:open="list.open"
+            :active="list.id === activeId"
+            :visible="visible"
+            :in-view="selectedInView"
+            @activate="activeId = list.id"
+            @toggle-visible="(place) => setVisible(place, !visible[placeKey(place)])"
+            @go-to="(place, instant) => goTo(place, instant)"
+            @remove="(place) => (list.places = list.places.filter((p) => p !== place))"
+            @clear="list.places = []"
+            @delete="deleteList(list.id)"
+            @set-all-visible="(show) => list.places.forEach((place) => setVisible(place, show))"
+          />
+        </div>
 
         <!-- Bottom row: project / funder logos. -->
         <div id="bottom-content">
@@ -298,9 +344,9 @@
 
 <script setup lang="ts">
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { ref, reactive, computed, onMounted, nextTick, watch, shallowRef, type Ref } from "vue";
+import { ref, reactive, computed, onMounted, nextTick, watch, shallowRef, markRaw, type Ref } from "vue";
 import { useDisplay } from "vuetify";
-import { watchThrottled, useLocalStorage } from "@vueuse/core";
+import { watchThrottled, watchDebounced, useLocalStorage } from "@vueuse/core";
 
 /* WWT imports */
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
@@ -327,7 +373,7 @@ import FaderPanel from "./components/FaderPanel.vue";
 import { useLayerOrdering } from "./composables/useLayerOrdering";
 import WWTTrackedContent from "./components/WWTTrackedContent.vue";
 import { useTrackedElements } from "./composables/useTrackedElements";
-import { imagesetFor, placeKey, placeCenter, angularDistance } from "./utils/places";
+import { imagesetFor, placeKey, placeCenter, angularDistance, toWtml } from "./utils/places";
 import { watchWwtContainerSize } from "./utils/wwtContainerSize.ts";
 // watchWwtContainerSize('.wwtelescope-component', '#main-content');
 
@@ -411,6 +457,7 @@ onMounted(() => {
       .then(() => (positionSet.value = true));
     // If there are layers to set up, do that here!
     layersLoaded.value = true;
+    restoreLists();
   });
 });
 
@@ -465,7 +512,7 @@ function wtmlCount(wtml: string) {
 
 const allPlaces = computed(() => {
   const seen = new Set<string>();
-  return Object.values(placesByWtml.value).flat().filter((p) => {
+  return ([] as Place[]).concat(...Object.values(placesByWtml.value)).filter((p) => {
     const key = placeKey(p);
     if (seen.has(key)) return false;
     seen.add(key);
@@ -529,12 +576,47 @@ watchThrottled(
   { throttle: 1000, leading: true, trailing: true },
 );
 
-/* Selection: each selected place gets an imageset layer that can be shown/hidden without deselecting. */
-const selected = shallowRef<Place[]>([]);
-const visible = reactive<Record<string, boolean>>({});
-const layers = new Map<string, ImageSetLayer>();
+/* Selection lists: each one builds a WTML. New picks go into the active list. An image can be in several
+   lists but has one layer, so shown/hidden and opacity are per image (shared by its lists).
+   Places are markRaw so Vue doesn't proxy the WWT objects; lists match images by placeKey. */
+interface ImageList { id: number; name: string; places: Place[]; open: boolean }
+const lists = ref<ImageList[]>([]);
+const activeId = ref(0);
+let nextId = 1;
+const activeList = computed(() => lists.value.find((l) => l.id === activeId.value));
+const activeKeys = computed(() => new Set(activeList.value?.places.map(placeKey)));
+// the gallery highlights the active list's images (as its own objects)
+const gallerySelected = computed(() => allPlaces.value.filter((p) => activeKeys.value.has(placeKey(p))));
+// every listed image once, in draw order: the first list's top row is on top
+const selected = computed(() => {
+  const seen = new Set<string>();
+  return ([] as Place[]).concat(...lists.value.map((l) => l.places)).filter((p) => {
+    const key = placeKey(p);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+});
+const selectedKeys = computed(() => new Set(selected.value.map(placeKey)));
 
-// draw order follows the list: top of the list is drawn on top
+// a new list goes on top and becomes the active one
+function newList(name = `List ${lists.value.length + 1}`, places: Place[] = []) {
+  lists.value.unshift({ id: nextId, name, places: places.map((p) => markRaw(p)), open: true });
+  activeId.value = nextId++;
+  return lists.value[0];
+}
+function deleteList(id: number) {
+  lists.value = lists.value.filter((l) => l.id !== id);
+  if (activeId.value === id) activeId.value = lists.value[0]?.id ?? 0;
+}
+
+// per image (placeKey): shown/hidden, opacity (0-1), and its layer
+const visible = reactive<Record<string, boolean>>({});
+const opacity = reactive<Record<string, number>>({});
+const layers = new Map<string, ImageSetLayer>();
+const loadingLayers = new Set<string>();
+
+// draw order follows the lists: top of the first list is drawn on top
 const { setOrderForLayers } = useLayerOrdering();
 function applyLayerOrder() {
   const ordered = [...selected.value]
@@ -543,10 +625,35 @@ function applyLayerOrder() {
     .filter((l): l is ImageSetLayer => l !== undefined);
   if (ordered.length) setOrderForLayers(ordered);
 }
-watch(selected, applyLayerOrder);
 
-// which selected places have their center on screen (same rule as the markers), every 500 ms at most;
-// computed directly (selections are small) so it also works when markers are off
+// one layer per listed image: add the new ones, delete the ones no list has any more
+watch(selected, (places) => {
+  for (const [key, layer] of layers) {
+    if (selectedKeys.value.has(key)) continue;
+    store.deleteLayer(layer.id);
+    layers.delete(key);
+  }
+  for (const place of places) {
+    const key = placeKey(place);
+    const imageset = imagesetFor(place);
+    if (layers.has(key) || loadingLayers.has(key) || !imageset) continue;
+    loadingLayers.add(key);
+    visible[key] ??= true;
+    store.addImageSetLayer({ url: imageset.get_url(), mode: "preloaded", name: imageset.get_name(), goto: false })
+      .then((layer) => {
+        loadingLayers.delete(key);
+        if (!selectedKeys.value.has(key)) return store.deleteLayer(layer.id); // removed while loading
+        layers.set(key, layer);
+        layer.set_enabled(visible[key]);
+        layer.set_opacity(opacity[key] ?? 1);
+        applyLayerOrder();
+      });
+  }
+  applyLayerOrder();
+});
+
+// which listed places have their center on screen (same rule as the markers), every 500 ms at most;
+// computed directly (lists are small) so it also works when markers are off
 const selectedInView = shallowRef(new Set<string>());
 const fadeable = computed(() =>
   selected.value.filter((p) => visible[placeKey(p)] && selectedInView.value.has(placeKey(p))),
@@ -588,43 +695,30 @@ function setVisible(place: Place, show: boolean) {
   layers.get(placeKey(place))?.set_enabled(show);
 }
 
-// per-image layer opacity (0-1); the fader shows the selected images that are shown and on screen
-const opacity = reactive<Record<string, number>>({});
+// per-image layer opacity (0-1); the fader shows the listed images that are shown and on screen
 function setOpacity(place: Place, value: number) {
   opacity[placeKey(place)] = value;
   layers.get(placeKey(place))?.set_opacity(value);
 }
 
-// fly: go to the place when it is selected (not from the sky markers, which are already in view)
+// add to / remove from the active list (making one if there is none);
+// fly: go to the place when added (not from the sky markers, which are already in view)
 function toggleSelect(place: Place, fly = true) {
+  const list = activeList.value ?? newList();
   const key = placeKey(place);
-  if (selected.value.includes(place)) {
-    selected.value = selected.value.filter((p) => p !== place);
-    const layer = layers.get(key);
-    if (layer) store.deleteLayer(layer.id);
-    layers.delete(key);
+  if (activeKeys.value.has(key)) {
+    list.places = list.places.filter((p) => placeKey(p) !== key);
     return;
   }
-  selected.value = [place, ...selected.value]; // newest on top
-  visible[key] = true;
+  list.places = [markRaw(place), ...list.places]; // newest on top
+  setVisible(place, true);
   if (fly) goTo(place);
-  const imageset = imagesetFor(place);
-  if (!imageset) return;
-  store.addImageSetLayer({ url: imageset.get_url(), mode: "preloaded", name: imageset.get_name(), goto: false })
-    .then((layer) => {
-      // deselected while loading
-      if (!selected.value.includes(place)) return store.deleteLayer(layer.id);
-      layers.set(key, layer);
-      layer.set_enabled(visible[key]);
-      layer.set_opacity(opacity[key] ?? 1);
-      applyLayerOrder();
-    });
 }
 
-/* "Add all in view": the unselected places whose markers are shown (and match the search). */
+/* "Add all in view": the places not in the active list whose markers are shown (and match the search). */
 const addableInView = computed(() => {
   const matches = matchesSearch.value;
-  return shownMarkerPlaces.value.filter((p) => matches(p) && !selected.value.includes(p));
+  return shownMarkerPlaces.value.filter((p) => matches(p) && !activeKeys.value.has(placeKey(p)));
 });
 const addInViewLabel = computed(() => {
   if (inViewHint.value) return "Add all in view";
@@ -634,13 +728,9 @@ function addAllInView() {
   readShownMarkers(); // the markers shown at the click
   const toAdd = addableInView.value;
   if (!toAdd.length) return;
-  // added bottom-up, so they keep the gallery's order at the top of the list
-  for (const place of [...toAdd].reverse()) toggleSelect(place, false);
-}
-
-// deselect everything (removes each image's layer too)
-function clearSelection() {
-  for (const place of [...selected.value]) toggleSelect(place);
+  const list = activeList.value ?? newList();
+  toAdd.forEach((place) => setVisible(place, true));
+  list.places = [...toAdd.map((p) => markRaw(p)), ...list.places]; // on top, in the gallery's order
 }
 
 function onSelect(item: Thumbnail, type: ItemSelectionType) {
@@ -650,34 +740,106 @@ function onSelect(item: Thumbnail, type: ItemSelectionType) {
   toggleSelect(item);
 }
 
-/* Keep the selection (order + visibility) in localStorage. On reload, saved entries are restored
-   lazily: whenever more places finish loading (their imagesets registered), matching entries are
-   re-selected. Ones not found yet stay saved, so a slow WTML doesn't lose them. */
-interface SavedSelection { key: string; visible: boolean; opacity?: number }
-const savedSelection = useLocalStorage<SavedSelection[]>("wwt-playground:selection", []);
-let pending = [...savedSelection.value]; // top of the list first
-
-watch(allPlaces, (places) => {
-  const byKey = new Map(places.map((p) => [placeKey(p), p]));
-  const found = pending.filter((e) => byKey.has(e.key));
-  if (!found.length) return;
-  pending = pending.filter((e) => !byKey.has(e.key));
-  // toggleSelect puts each new one on top, so add bottom-up to keep the saved order
-  for (const { key, visible: show, opacity: saved } of found.reverse()) {
-    const place = byKey.get(key)!;
-    if (selected.value.includes(place)) continue;
-    toggleSelect(place, false);
-    setVisible(place, show);
-    if (saved != null) setOpacity(place, saved);
+/* Load a WTML into a new list. The engine's loader reads blob: URLs as they are, and registers the
+   imagesets (so their layers can be made). Only the folder's own places are read, not child folders. */
+async function loadWtml(text: string): Promise<{ name: string; places: Place[] }> {
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  // checked first: the engine never settles its promise for a file it can't parse
+  if (doc.querySelector("parsererror") || !doc.querySelector("Folder")) throw new Error("not a WTML file");
+  const url = URL.createObjectURL(new Blob([text], { type: "application/xml" }));
+  try {
+    const folder = await store.loadImageCollection({ url, loadChildFolders: false });
+    const places = (folder.get_children() ?? []).filter((c): c is Place => c instanceof Place);
+    if (!places.length) throw new Error("no images in its top folder");
+    // the folder's name: the engine's top folder is a proxy whose own name stays empty
+    return { name: doc.querySelector("Folder")?.getAttribute("Name") ?? "", places };
+  } finally {
+    URL.revokeObjectURL(url);
   }
-}, { immediate: true });
+}
 
-// a getter over just the keys/visibility (a deep watch would walk the WWT objects)
-watch(
+const wtmlFileInput = ref<HTMLInputElement>();
+const loadError = ref("");
+async function onWtmlFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = ""; // so the same file can be loaded again
+  if (!file) return;
+  loadError.value = "";
+  try {
+    const { name, places } = await loadWtml(await file.text());
+    newList(name || file.name.replace(/\.(wtml|xml)$/i, ""), places);
+  } catch (err) {
+    loadError.value = `${file.name}: ${err instanceof Error ? err.message : "could not load"}`;
+  }
+}
+
+/* Saved in localStorage: each list as its own WTML (so images from loaded files come back too), and each
+   image's shown/opacity state. Restored once WWT is ready; nothing is saved before that. */
+interface SavedList { name: string; open: boolean; active: boolean; wtml: string }
+const savedLists = useLocalStorage<SavedList[]>("wwt-playground:lists", []);
+const savedLayerState = useLocalStorage("wwt-playground:layer-state", {
+  visible: {} as Record<string, boolean>,
+  opacity: {} as Record<string, number>,
+});
+const restored = ref(false);
+
+async function restoreLists() {
+  Object.assign(visible, savedLayerState.value.visible);
+  Object.assign(opacity, savedLayerState.value.opacity);
+  const saved = savedLists.value;
+  const loaded = await Promise.all(saved.map((s) => (s.wtml ? loadWtml(s.wtml).catch(() => null) : null)));
+  lists.value = saved.map((s, i) => ({
+    id: nextId++,
+    name: s.name,
+    open: s.open,
+    places: (loaded[i]?.places ?? []).map((p) => markRaw(p)),
+  }));
+  activeId.value = lists.value[saved.findIndex((s) => s.active)]?.id ?? lists.value[0]?.id ?? 0;
+  restored.value = true;
+}
+
+watchDebounced(
   () =>
-    selected.value.map((p) => ({ key: placeKey(p), visible: visible[placeKey(p)] ?? true, opacity: opacity[placeKey(p)] ?? 1 })),
-  (entries) => (savedSelection.value = [...entries, ...pending]),
+    restored.value &&
+    lists.value.map((l) => ({ name: l.name, open: l.open, active: l.id === activeId.value, places: l.places })),
+  (state) => {
+    if (!state) return;
+    savedLists.value = state.map(({ places, ...s }) => ({ ...s, wtml: places.length ? toWtml(s.name, places) : "" }));
+  },
+  { debounce: 300 },
 );
+
+watchDebounced(
+  () => restored.value && selected.value.map((p) => placeKey(p)).map((key) => [key, visible[key], opacity[key]] as const),
+  (entries) => {
+    if (!entries) return;
+    const state = { visible: {} as Record<string, boolean>, opacity: {} as Record<string, number> };
+    for (const [key, show, fade] of entries) {
+      if (show !== undefined) state.visible[key] = show;
+      if (fade !== undefined) state.opacity[key] = fade;
+    }
+    savedLayerState.value = state;
+  },
+  { debounce: 300 },
+);
+
+// one-time: the old single selection (image keys only) becomes a list, once the gallery has loaded
+const legacyKey = "wwt-playground:selection";
+watch([allPlaces, restored], ([places, done]) => {
+  const legacy = localStorage.getItem(legacyKey);
+  if (!legacy || !done || !places.length) return;
+  localStorage.removeItem(legacyKey);
+  const byKey = new Map(places.map((p) => [placeKey(p), p]));
+  const entries = (JSON.parse(legacy) as { key: string; visible: boolean; opacity?: number }[]).filter((e) =>
+    byKey.has(e.key),
+  );
+  for (const e of entries) {
+    visible[e.key] = e.visible;
+    if (e.opacity != null) opacity[e.key] = e.opacity;
+  }
+  if (entries.length) newList("Comparison", entries.map((e) => byKey.get(e.key)!));
+});
 
 const ready = computed(() => layersLoaded.value && positionSet.value);
 
@@ -1062,13 +1224,40 @@ The default DOM structure is basically
   gap: 8px 12px;
 }
 
-/* Selected images panel (SelectionList): right side, above the logos; scrolls when long */
-#selection-panel {
+/* Selection lists (SelectionList): right side, above the logos; the stack scrolls when long */
+.selection-stack {
   position: absolute;
   right: 1rem;
   bottom: 4.5rem;
   width: ~"min(24rem, calc(100% - 2rem))";
   max-height: 45%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  pointer-events: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.selection-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: none;
+  gap: 6px;
+  padding: 6px 8px 6px 10px;
+
+  .ui-label {
+    margin-right: auto;
+  }
+}
+
+.load-error {
+  flex-basis: 100%;
+  order: 1;
+  color: #f19a9a;
+  font-size: var(--ui-fs-sm);
 }
 
 /* --- Sky markers (WWTTrackedContent): a dot on the source, preview card on hover --- */
