@@ -1,13 +1,16 @@
 import { ref, watch, type Ref } from "vue";
-import { ImageSetLayer, Imageset, WWTControl } from "@wwtelescope/engine";
+import { ImageSetLayer, Imageset, Matrix3d, WWTControl } from "@wwtelescope/engine";
 import { ImageSetType, BandPass, ProjectionType } from "@wwtelescope/engine-types";
-import { removeTilesForImageset } from "./edit_tile_cache";
+import { resetTileGeometry } from "./edit_tile_cache";
 
 export function useImageSetManipulation(layer: Ref<ImageSetLayer | null>, update = true) {
   const rotationDegrees = ref(0);
   const offsetX = ref(0);
   const offsetY = ref(0);
   const scale = ref(1);
+  // mirror the image. it stands apart from commit/reset, since a tan imageset has nowhere to store it
+  const flipped = ref(false);
+  let baseBottomsUp = false;
 
   const getOriginalLayerSettings = () => {
     if (!layer.value) return null;
@@ -42,7 +45,21 @@ export function useImageSetManipulation(layer: Ref<ImageSetLayer | null>, update
     iset.set_centerX(newCenterX);
     iset.set_centerY(newCenterY);
     iset.set_rotation(newRotationDeg);
-    removeTilesForImageset(iset);
+    if (iset.get_projection() === ProjectionType.skyImage) {
+      // a skyImage mirrors with bottomsUp, which the exported WTML keeps
+      iset.set_bottomsUp(baseBottomsUp !== flipped.value);
+    } else {
+      // a tiled (tan) imageset's offsets are in degrees, so they scale with it, or it grows about the
+      // tile center instead of its reference point. a skyImage's offsets are in pixels
+      iset.set_offsetX(originalSettings.offsetX * scale.value);
+      iset.set_offsetY(originalSettings.offsetY * scale.value);
+      // tan tiles ignore bottomsUp, so mirror the image plane in the matrix (a WTML can't hold this)
+      iset._computeMatrix();
+      if (flipped.value) {
+        iset.set_matrix(Matrix3d.multiplyMatrix(Matrix3d._scaling(1, 1, -1), iset.get_matrix()));
+      }
+    }
+    resetTileGeometry(iset);
 
     // i don't think we really need this
     WWTControl.singleton.renderOneFrame();
@@ -53,15 +70,28 @@ export function useImageSetManipulation(layer: Ref<ImageSetLayer | null>, update
     () => layer.value,
     () => {
       originalLayerSettings.value = getOriginalLayerSettings();
+      baseBottomsUp = layer.value?.get_imageSet().get_bottomsUp() ?? false;
+      flipped.value = false;
       rotationDegrees.value = 0;
       offsetX.value = 0;
       offsetY.value = 0;
       scale.value = 1;
     },
   );
-  watch([rotationDegrees, offsetX, offsetY, scale], updateImageSet);
+  watch([rotationDegrees, offsetX, offsetY, scale, flipped], updateImageSet);
+
+  // make the current position the new starting point, so the sliders get their full range back
+  function commit() {
+    originalLayerSettings.value = getOriginalLayerSettings();
+    rotationDegrees.value = 0;
+    offsetX.value = 0;
+    offsetY.value = 0;
+    scale.value = 1;
+  }
 
   return {
+    commit,
+    flipped,
     angle: rotationDegrees,
     offsetX,
     offsetY,

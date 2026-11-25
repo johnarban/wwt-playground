@@ -7,6 +7,30 @@ export interface ResolvedObject {
   size?: number; // size (diameter) in deg, if available
 }
 
+// CDS and its mirrors (CfA Harvard, IDIA South Africa): https://cds.unistra.fr/ ("Mirrors")
+const SIMBAD_MIRRORS = ["https://simbad.cds.unistra.fr", "https://simbad.cfa.harvard.edu", "https://simbad.idia.ac.za"];
+const SESAME_MIRRORS = [
+  "https://cds.unistra.fr/cgi-bin/nph-sesame",
+  "https://vizier.cfa.harvard.edu/viz-bin/nph-sesame",
+  "https://vizier.idia.ac.za/viz-bin/nph-sesame",
+];
+
+// fetch `path` from the first mirror that answers
+async function fetchFromMirrors(mirrors: string[], path: string): Promise<Response> {
+  let lastError: unknown;
+  for (const base of mirrors) {
+    try {
+      const res = await fetch(base + path, { signal: AbortSignal.timeout(8000) });
+      if (res.ok) return res;
+      lastError = new Error(`HTTP ${res.status} from ${base}`);
+    } catch (e) {
+      lastError = e;
+    }
+    console.warn(`${base} failed`, lastError);
+  }
+  throw lastError;
+}
+
 /**
  * Simbad resolution functions
  *
@@ -67,7 +91,6 @@ function parseSimbadASCII(text: string): ResolvedObject {
  * A good idea would be to have the search radius scale with zoom
  */
 export async function simbadResolveCoordinates(raDeg: number, decDeg: number, radiusArcSec = 60, epoch = 2000) {
-  const simdadCoordinateQueryUrl = "https://simbad.cds.unistra.fr/simbad/sim-coo";
   const params = new URLSearchParams({
     Coord: `${raDeg} ${decDeg}`,
     Radius: `${radiusArcSec}`,
@@ -120,8 +143,7 @@ export async function simbadResolveCoordinates(raDeg: number, decDeg: number, ra
     "list.spsel": "off",
     "obj.notesel": "off",
   });
-  const url = simdadCoordinateQueryUrl + "?" + params.toString();
-  const res = await fetch(url);
+  const res = await fetchFromMirrors(SIMBAD_MIRRORS, `/simbad/sim-coo?${params}`);
   const text = await res.text();
   const out = parseSimbadASCII(text);
   if (!out.oname) {
@@ -137,7 +159,6 @@ export async function simbadResolveCoordinates(raDeg: number, decDeg: number, ra
  * Will return the oname (official name)
  */
 async function _simbadId(name) {
-  const simbadNameQueryUrl = "https://simbad.cds.unistra.fr/simbad/sim-id";
   const params = new URLSearchParams({
     Ident: name,
     //  general parameters
@@ -191,8 +212,7 @@ async function _simbadId(name) {
     // Notes
     "obj.notesel": "off",
   });
-  const url = simbadNameQueryUrl + "?" + params.toString();
-  const res = await fetch(url);
+  const res = await fetchFromMirrors(SIMBAD_MIRRORS, `/simbad/sim-id?${params}`);
   const text = await res.text();
   const out = parseSimbadASCII(text);
   if (!out.oname) {
@@ -229,15 +249,13 @@ function parseSimbadJson(json: SimbadNameResolverJSON): ResolvedObject {
 }
 
 export async function simbadNameResolver(name: string) {
-  const simbadNameResolverUrl = "https://simbad.u-strasbg.fr/simbad/sim-nameresolver";
   const params = new URLSearchParams({
     ident: name,
     output: "json",
     option: "strict",
   });
-  const url = simbadNameResolverUrl + "?" + params.toString();
   try {
-    const res = await fetch(url);
+    const res = await fetchFromMirrors(SIMBAD_MIRRORS, `/simbad/sim-nameresolver?${params}`);
     const json = await res.json();
     let out: ResolvedObject = {};
     if (Array.isArray(json) && json.length > 0) {
@@ -310,8 +328,7 @@ export async function sesameNameResolver(object_name: string, options?: SesameOp
     db = "~" + db;
   }
   // we will always do a Simbad first search
-  const queryUrl = `https://cds.unistra.fr/cgi-bin/nph-sesame/${opt}/${db}?${encodeURIComponent(object_name)}`;
-  const res = await fetch(queryUrl);
+  const res = await fetchFromMirrors(SESAME_MIRRORS, `/${opt}/${db}?${encodeURIComponent(object_name)}`);
 
   const parser = new DOMParser();
   const doc = parser.parseFromString(await res.text(), "application/xml");

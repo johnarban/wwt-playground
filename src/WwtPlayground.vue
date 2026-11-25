@@ -43,7 +43,10 @@
           </div>
           <div id="center-buttons"></div>
           <div id="right-buttons">
-            <ImagesetPositioner :imageset="imagesetToEdit" />
+            <ImagesetPositioner
+              wtml-url=" http://127.0.0.1:8080/index.wtml"
+              :imageset="imagesetToEdit"
+            />
           </div>
         </div>
 

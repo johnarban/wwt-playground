@@ -52,6 +52,7 @@ declare module "@wwtelescope/engine" {
 
   namespace Matrix3d {
     function multiplyMatrix(a: Matrix3d, b: Matrix3d): Matrix3d;
+    function _scaling(x: number, y: number, z: number): Matrix3d;
     function invertMatrix(m: Matrix3d): Matrix3d;
     function get_identity(): Matrix3d;
     function clone(): Matrix3d;
@@ -87,24 +88,25 @@ declare module "@wwtelescope/engine" {
   interface Imageset {
     // used by useWtml. returns a zoom (deg) that fits the image; never larger than currentZoom when given
     _guessZoomSetting(currentZoom?: number): number;
+    // used by imageset_manipulation.ts to mirror a tan imageset
+    get_matrix(): Matrix3d;
+    set_matrix(matrix: Matrix3d): Matrix3d;
+    _computeMatrix(): void;
   }
 
-  // used by edit_tile_cache.ts (adjust-imageset). 7.41 only types TileCache.clearCache; these exist at runtime
+  // used by edit_tile_cache.ts (adjust-imageset). 7.41 only types TileCache.clearCache; this exists at runtime
   namespace TileCache {
     let _tiles: Record<string, Tile>;
-    /** read-only lookup. (getTile creates the tile if it isn't cached) */
-    function getCachedTile(level: number, x: number, y: number, dataset: Imageset, parent: Tile | null): Tile | null;
-    function removeFromQueue(key: string, complete: boolean): void;
-  }
-
-  namespace RenderContext {
-    function getTilesXForLevel(imageset: Imageset, level: number): number;
-    function getTilesYForLevel(imageset: Imageset, level: number): number;
   }
 
   // not exported by the engine. just the parts we use
   export interface Tile {
-    get_key(): string;
-    cleanUp(removeFromParent: boolean): void;
+    geometryCreated: boolean;
+    computeBoundingSphere(): void;
+    _vertexBuffer: WebGLBuffer | null;
+    _indexBuffers: (WebGLBuffer | null)[];
+    // SkyImageTile only
+    scaleX?: number;
+    scaleY?: number;
   }
 }
