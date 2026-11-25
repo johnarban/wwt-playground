@@ -1,0 +1,2607 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Folder Browseable="True"
+  Group="Explorer"
+  Name="carina"
+  Searchable="True">
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.9234440795"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.746452901"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1250a.jpg"
+    ZoomLevel="50">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="-9.05074712900403"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.196793515"
+        CenterY="-59.9234440795"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="179.9393093551"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="7"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1250aL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1250a"
+        Xcxstatus="queue:eso">
+        <Credits>ESO. Acknowledgement: VPHAS+ Consortium/Cambridge Astronomical Survey Unit; The spectacular star-forming Carina Nebula has been captured in great detail by the VLT Survey Telescope at ESO’s Paranal Observ...</Credits>
+        <CreditsUrl>http://www.eso.org/public/images/eso1250a/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1250a.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;eso&quot;, &quot;itemid&quot;: &quot;eso0905b&quot;, &quot;publishedUTCISO8601&quot;: &quot;2011-11-16T12:00:00+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-60.02111682354603"
+    Magnitude="0"
+    Name="Digitized Sky Survey image of Eta Carinae Nebula"
+    Opacity="100"
+    RA="10.779661471014817"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/eso/eso0905b/thumb.jpg"
+    ZoomLevel="48.65054716638001">
+    <Description>This image is a colour composite made from exposures from the Digitized Sky Survey 2 (DSS2). The field of view is approximately 4.7 x 4.9 degrees.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="8.890345142362868"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.265131"
+        CenterY="-59.684619"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Digitized Sky Survey image of Eta Carinae Nebula"
+        OffsetX="-0.21135286306499262"
+        OffsetY="-0.3393476929627353"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.5773485945364512"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="7"
+        Url="http://data1.wwtassets.org/feeds/eso/eso0905b/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="eso|eso0905b"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/Digitized Sky Survey 2. Acknowledgment: Davide De Martin.</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso0905b/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/eso/eso0905b/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;noirlab&quot;, &quot;itemid&quot;: &quot;noao-02193&quot;, &quot;publishedUTCISO8601&quot;: &quot;2020-06-30T21:34:03+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6709105557958"
+    Magnitude="0"
+    Name="The Eta Carinae nebula, NGC 3372"
+    Opacity="100"
+    RA="10.675872657811748"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/noirlab/noao-02193/thumb.jpg"
+    ZoomLevel="32.283816">
+    <Description>The Eta Carinae nebula, NGC3372, also known as the Keyhole Nebula, as seen by the CTIO Curtis Schmidt telescope in 1969. This gaseous bright nebula surrounds the peculiar variable star Eta Carinae, with overlying clouds of dark material, at a distance from Earth of about 9000 light-years. North is at the top.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="5.48864"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="159.4766858"
+        CenterY="-59.5198556"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="The Eta Carinae nebula, NGC 3372"
+        OffsetX="-0.33370609095000003"
+        OffsetY="-0.15332976934000003"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.10400916770562857"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://data1.wwtassets.org/feeds/noirlab/noao-02193/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xcxstatus="in:6427626e975014bc743f1651">
+        <Credits>NOIRLab/NSF/AURA</Credits>
+        <CreditsUrl>https://noirlab.edu/public/images/noao-02193/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/noirlab/noao-02193/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-60.0187867654"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7814041234667"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1828c.jpg"
+    ZoomLevel="30.1669838808678">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="7.54174597021696"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.721061852"
+        CenterY="-60.0187867654"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0.12"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="3"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1828cL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1828c"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/Digitized Sky Survey 2. Ackn; This image is a colour composite made from exposures from the Digitized Sky Survey 2 (DSS2). The field of view is approximately ...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1828c/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1828c.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;noirlab&quot;, &quot;itemid&quot;: &quot;noao0136a&quot;, &quot;publishedUTCISO8601&quot;: &quot;2020-06-30T21:34:02+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.612084730559346"
+    Magnitude="0"
+    Name="Carina Nebula (NGC 3372)"
+    Opacity="100"
+    RA="10.734398558936656"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/noirlab/noao0136a/thumb.jpg"
+    ZoomLevel="22.504708799999996">
+    <Description>This image shows a giant star-forming region in the southern sky known as the Carina Nebula (NGC3372), combining the light from 3 different filters tracing emission from oxygen (blue), hydrogen (green), and sulfur (red). The color is also representative of the temperature in the ionized gas: blue is relatively hot and red is cooler. The Carina Nebula is a good example of how very massive stars rip apart the molecular clouds that give birth to them. The bright star near the center of the image is Eta Carinae, which is one of the most massive and luminous stars known. This picture is a composite of several exposures made with the Curtis Schmidt telescope at the Cerro Tololo Interamerican Observatory. We also have a broad-band optical image, approximately true color, made photographically with the Curtis Schmidt.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="2.6378239999999997"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.332597"
+        CenterY="-60.47667269"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula (NGC 3372)"
+        OffsetX="0.14497761095159997"
+        OffsetY="0.8669514714279999"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-1.0062460440000003"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://data1.wwtassets.org/feeds/noirlab/noao0136a/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="noirlab|noao0136a"
+        Xcxstatus="in:642762e6975014bc743f1751">
+        <Credits>Nathan Smith, University of Minnesota/NOIRLab/NSF/AURA</Credits>
+        <CreditsUrl>https://noirlab.edu/public/images/noao0136a/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/noirlab/noao0136a/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6165754366"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7343121068"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-opo0331c.jpg"
+    ZoomLevel="13.646554388521">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="3.41163859713024"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.014681602"
+        CenterY="-59.6165754366"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.74"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="2"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-opo0331cL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|opo0331c"
+        Xcorepipe_ids="hst|opo0331c"
+        Xcxstatus="queue:hubble">
+        <Credits>N. Smith, University of Minnesot; This image shows the Carina Nebula (NGC 3372), combining the light from 3 different filters tracing emission from oxygen (blue),...</Credits>
+        <CreditsUrl>https://esahubble.org/images/opo0331c/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-opo0331c.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;noirlab&quot;, &quot;itemid&quot;: &quot;noao-02210&quot;, &quot;publishedUTCISO8601&quot;: &quot;2020-06-30T21:34:03.352640+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.71614622408022"
+    Magnitude="0"
+    Name="The Eta Carinae nebula, NGC 3372"
+    Opacity="100"
+    RA="10.749653988685022"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/noirlab/noao-02210/thumb.jpg"
+    ZoomLevel="9.319536">
+    <Description>The Eta Carinae nebula, NGC3372, as seen from CTIO.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="1.9251199999999997"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.2215847"
+        CenterY="-59.49815611"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="The Eta Carinae nebula, NGC 3372"
+        OffsetX="-0.04696336784999999"
+        OffsetY="-0.21319629156999995"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="9.446171570387413"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://data1.wwtassets.org/feeds/noirlab/noao-02210/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="noirlab|noao-02210"
+        Xcxstatus="in:6427626f975014bc743f1654">
+        <Credits>NOIRLab/NSF/AURA</Credits>
+        <CreditsUrl>https://noirlab.edu/public/images/noao-02210/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/noirlab/noao-02210/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.699805"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.751149853"
+    Rotation="0"
+    ZoomLevel="9">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.60733994347112"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.2672478"
+        CenterY="-59.699805"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType="png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap="0123"
+        Rotation="-0.241196264606417"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="5"
+        Url="http://r{S:0}.ortho.tiles.virtualearth.net/tiles/wsa0000000200{Q}?g=138"
+        WidthFactor="2"
+        Xcxstatus="in:64276319975014bc743f17ba">
+        <Credits>Credit: N. Smith (University of California, Berkeley) and NOAO/AURA/NSF</Credits>
+        <CreditsUrl>http://hubblesite.org/newscenter/archive/releases/2007/16/image/l/</CreditsUrl>
+        <ThumbnailUrl>http://www.worldwidetelescope.org/wwtweb/thumbnail.aspx?name=1768019217</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.7809334"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7534448533333"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Chandra-483.jpg"
+    ZoomLevel="7.7107265536">
+    <ForegroundImageSet>
+      <ImageSet BandPass="XRay"
+        BaseDegreesPerTile="1.9276816384"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.3016728"
+        CenterY="-59.7809334"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.01"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Chandra-483L{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="chandra|483"
+        Xcxstatus="in:66c4a0e501d08292018533c9">
+        <Credits>NASA/CXC/PSU/L.Townsley et al.</Credits>
+        <CreditsUrl>https://chandra.harvard.edu/photo/2011/carina/more.html#img1c</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Chandra-483.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;noirlab&quot;, &quot;itemid&quot;: &quot;noao-02175&quot;, &quot;publishedUTCISO8601&quot;: &quot;2020-06-30T21:34:03+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.69753903794027"
+    Magnitude="0"
+    Name="The Eta Carinae nebula, NGC 3372"
+    Opacity="100"
+    RA="10.746542060124675"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/noirlab/noao-02175/thumb.jpg"
+    ZoomLevel="6.4872">
+    <Description>The central portion of the Eta Carinae Nebula, NGC 3372, also known as the Keyhole Nebula, in the constellation of Carina. This gaseous bright nebula surrounds the peculiar variable star Eta Carinae, with overlying clouds of dark material. The nebula is 9000 light-years from Earth. Cerro Tololo 4-meter Blanco telescope, 1976: north is at the top.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="1.08544"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.6158952"
+        CenterY="-59.63822496"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="The Eta Carinae nebula, NGC 3372"
+        OffsetX="0.19672781722399998"
+        OffsetY="-0.09657842425999999"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="10.264427539999998"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://data1.wwtassets.org/feeds/noirlab/noao-02175/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xcxstatus="in:64276267975014bc743f1642">
+        <Credits>NOIRLab/NSF/AURA</Credits>
+        <CreditsUrl>https://noirlab.edu/public/images/noao-02175/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/noirlab/noao-02175/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;eso&quot;, &quot;itemid&quot;: &quot;potw1831a&quot;, &quot;publishedUTCISO8601&quot;: &quot;2018-07-30T06:00:00+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-57.9247358067404"
+    Magnitude="0"
+    Name="Stormy seas in Carina"
+    Opacity="100"
+    RA="10.3017810249452"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/eso/potw1831a/thumb.jpg"
+    ZoomLevel="6.485442692689156">
+    <Description>This ESO Picture of the Week shows a crescent-shaped cocoon of gas and dust  — a nebula known as NGC 3199, which lies 12 000 light-years away from Earth. It appears to plough through the star-studded sky like a ship through stormy seas. This imagery is very appropriate due to NGC 3199’s location in Carina — a  southern constellation which is named after the keel of a ship! NGC 3199 was discovered by British astronomer John Herschel in 1834 as he compiled his famous catalogue of interesting night sky objects. The nebula has been the subject of numerous observations since, including those by ESO’s 8.2-metre Very Large Telescope (eso0310, eso1117), and 2.6-metre VLT Survey Telescope (VST). The latter made the observations that comprise this image. The nebula’s bright crescent feature is now known to be part of a much larger but fainter bubble of gas and dust. The nebula contains a notable star named HD 89358, which is an unusual type of extremely hot and massive star known as a Wolf-Rayet star. HD 89358 generates incredibly intense stellar winds and outflows that smash into and sweep up the surrounding material, contributing to NGC 3199’s twisted and lopsided morphology. The VST, which began operations in 2011, can image a large area of sky at once — an area twice the size of the full Moon — with its 256-megapixel camera, OmegaCAM. This allows it to characterise interesting objects which its larger neighbour, ESO’s Very Large Telescope, can then explore in even greater detail.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.9734979237511167"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="154.526603679"
+        CenterY="-57.924795328"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Stormy seas in Carina"
+        OffsetX="5.941759788519999e-05"
+        OffsetY="5.941759788519999e-05"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="89.89999999999996"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://data1.wwtassets.org/feeds/eso/potw1831a/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="eso|potw1831a"
+        Xcxstatus="queue:eso">
+        <Credits>ESO</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/potw1831a/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/eso/potw1831a/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.8244880881"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7779108809333"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1828b.jpg"
+    ZoomLevel="6.21871751430799">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="1.554679378577"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.668663214"
+        CenterY="-59.8244880881"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.22"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1828bL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1828b"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/J. Emerson/M. Irwin/J. Lewis; This wider coverage area reveals even more stars from the crowded neighbourhood surrounding the Carina nebula. Captured by VISTA...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1828b/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1828b.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.8247155086"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7544207758667"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1828a.jpg"
+    ZoomLevel="6.20671594206331">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="1.55167898551583"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.316311638"
+        CenterY="-59.8247155086"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0.1"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1828aL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1828a"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/J. Emerson/M. Irwin/J. Lewis; This spectacular image of the Carina nebula reveals the dynamic cloud of interstellar matter and thinly spread gas and dust as n...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1828a/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1828a.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;eso&quot;, &quot;itemid&quot;: &quot;eso0905a&quot;, &quot;publishedUTCISO8601&quot;: &quot;2009-02-12T00:00:00+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.58409423300125"
+    Magnitude="0"
+    Name="The Carina Nebula *"
+    Opacity="100"
+    RA="10.742153338396296"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/eso/eso0905a/thumb.jpg"
+    ZoomLevel="5.6254304871719985">
+    <Description>Colour-composite image of the Carina Nebula, revealing exquisite details in the stars and dust of the region. Several well known astronomical objects can be seen in this wide field image : to the bottom left of the image is one of the most impressive binary stars in the Universe, Eta Carinae, with the famous Keyhole Nebula just adjacent to the star. The collection of very bright, young stars above and to the right of Eta Carinae is the open star cluster Trumpler 14. A second open star cluster, Collinder 228 is also seen in the image, just below Eta Carinae. The Carina Nebula also bears the NGC 3372 designation. On this image, North is up and East is to the left. The field of view is 0.55 x 0.55 degrees, covering a 72 x 72 light-year region at the distance of the nebula. This image is available as a mounted image in the ESOshop.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="1.0838413815782941"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.265131"
+        CenterY="-59.684619"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="The Carina Nebula *"
+        OffsetX="0.06692324504632854"
+        OffsetY="0.10067480984420481"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.18549279756117404"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://data1.wwtassets.org/feeds/eso/eso0905a/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="eso|eso0905a"
+        Xcxstatus="queue:eso">
+        <Credits>ESO</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso0905a/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/eso/eso0905a/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;eso&quot;, &quot;itemid&quot;: &quot;eso0947b&quot;, &quot;publishedUTCISO8601&quot;: &quot;2009-12-03T00:00:00+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.582760586508975"
+    Magnitude="0"
+    Name="Trumpler 14 in the Carina Nebula"
+    Opacity="100"
+    RA="10.742044886717563"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/eso/eso0947b/thumb.jpg"
+    ZoomLevel="5.62185799615278">
+    <Description>This image of the Carina Nebula shows the position of the Trumpler 14 cluster of stars.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="1.083153076281344"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.130738635"
+        CenterY="-59.5828266854"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Trumpler 14 in the Carina Nebula"
+        OffsetX="3.305520862675e-05"
+        OffsetY="6.61104172535e-05"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.020000000000000018"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://data1.wwtassets.org/feeds/eso/eso0947b/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="eso|eso0947b"
+        Xcxstatus="queue:eso">
+        <Credits>ESO</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso0947b/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/eso/eso0947b/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.8096720352476"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7513396137819"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Spitzer-sig11-006.jpg"
+    ZoomLevel="5.45496093433399">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="1.3637402335835"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.270094206729"
+        CenterY="-59.8096720352476"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-359.37"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="3"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Spitzer-sig11-006L{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="spitzer|sig11-006"
+        Xcxstatus="in:64b74490a15b29de42b305bb">
+        <Credits>NASA/JPL-Caltech/M. Povich (STSc; Eta Carinae is one of the most massive and brightest stars in the Milky Way. Compared to our own Sun, it is about 100 times as m...</Credits>
+        <CreditsUrl>https://www.spitzer.caltech.edu/image/sig11-006-new-view-of-the-great-nebula-in-carina</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Spitzer-sig11-006.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6123251898"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7344598049333"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic0707g.jpg"
+    ZoomLevel="5.27596694143795">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="1.31899173535949"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.016897074"
+        CenterY="-59.6123251898"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-90.76"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="3"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-heic0707gL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|heic0707g"
+        Xcorepipe_ids="hst|heic0707g"
+        Xcxstatus="queue:hubble">
+        <Credits>N. Smith and NOAO/AURA/NSF; This image shows a ground-based view of the giant star-forming region in the southern sky known as the Carina Nebula, combining ...</Credits>
+        <CreditsUrl>https://esahubble.org/images/heic0707g/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic0707g.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.9634011966"
+    Magnitude="0"
+    Name="Eta Carinae"
+    Opacity="100"
+    RA="10.7431629714"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-opo1212e.jpg"
+    ZoomLevel="5.27040668689203">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="1.31760167172301"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.147444571"
+        CenterY="-59.9634011966"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Eta Carinae"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.839999999999999"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="3"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-opo1212eL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|opo1212e"
+        Xcorepipe_ids="hst|opo1212e"
+        Xcxstatus="queue:hubble">
+        <Credits>NOAO, AURA, NSF, and N. Smith (U; This image shows a giant star-forming region in the southern sky known as the Carina Nebula and combines the light from three di...</Credits>
+        <CreditsUrl>https://esahubble.org/images/opo1212e/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-opo1212e.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;eso&quot;, &quot;itemid&quot;: &quot;eso1031b&quot;, &quot;publishedUTCISO8601&quot;: &quot;2013-06-28T14:00:00+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.624427959815215"
+    Magnitude="0"
+    Name="Panoramic view of the WR 22 and Eta Carinae regions of the Carina Nebula*"
+    Opacity="100"
+    RA="10.715244547390022"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/eso/eso1031b/thumb.jpg"
+    ZoomLevel="4.7896024332">
+    <Description>This spectacular panoramic view combines a new image of the field around the Wolf–Rayet star WR 22 in the Carina Nebula (right) with an earlier picture of the region around the unique star Eta Carinae in the heart of the nebula (left). The picture was created from images taken with the Wide Field Imager on the MPG/ESO 2.2-metre telescope at ESO’s La Silla Observatory in Chile. This image is available as a mounted image in the ESOshop. #L</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="1.08357976064"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.265131"
+        CenterY="-59.684619"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Panoramic view of the WR 22 and Eta Carinae regions of the Carina Nebula*"
+        OffsetX="0.27117230271817905"
+        OffsetY="0.05954306437625792"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.09456439855999998"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://data1.wwtassets.org/feeds/eso/eso1031b/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="eso|eso1031b"
+        Xcxstatus="queue:eso">
+        <Credits>ESO</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1031b/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/eso/eso1031b/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;eso&quot;, &quot;itemid&quot;: &quot;potw1126a&quot;, &quot;publishedUTCISO8601&quot;: &quot;2011-06-27T10:00:00+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-50.9707854039082"
+    Magnitude="0"
+    Name="Hiding in plain sight — the elusive Carina dwarf galaxy"
+    Opacity="100"
+    RA="6.693914399264597"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/eso/potw1126a/thumb.jpg"
+    ZoomLevel="4.4547401562">
+    <Description>It’s one of the closest galaxies to Earth, but the Carina Dwarf Galaxy is so dim and diffuse that astronomers only discovered it in the 1970s. A companion galaxy of the Milky Way, this ball of stars shares features with both globular star clusters and much larger galaxies. Astronomers believe that dwarf spheroidal galaxies like the Carina Dwarf are very common in the Universe, but they are extremely difficult to observe. Their faintness and low star density mean that it is easy to simply see right through them. In this image, the Carina Dwarf appears as many faint stars scattered across most of the central part of the picture. It is hard to tell apart stars from the dwarf galaxy, foreground stars within the Milky Way and even faraway galaxies that poke through the gaps: the Carina Dwarf is a master of cosmic camouflage. The Carina Dwarf’s stars show an unusual spread of ages. They appear to have formed in a series of bursts, with quiet periods lasting several billion years in between them. It lies around 300 000 light-years from Earth, which places it further away than the Magellanic Clouds (the nearest galaxies to the Milky Way), but significantly closer to us than the Andromeda Galaxy, the closest spiral galaxy. So, despite being small for a galaxy, its proximity to Earth means that the Carina Dwarf appears quite large in the sky, just under half the size of the full Moon — albeit very much fainter. This makes it fit comfortably within the field of view of ESO’s Wide Field Imager, an instrument designed for making observations of large parts of the sky. Although this image in itself is not so striking, it is likely the best image of the Carina Dwarf Galaxy to date. The image was made using observations from the Wide Field Imager on the MPG/ESO 2.2-metre telescope at La Silla, and from the Victor M. Blanco 4-metre telescope at the Cerro Tololo Inter-American Observatory.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.5688025088"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="100.403004"
+        CenterY="-50.966351"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Hiding in plain sight — the elusive Carina dwarf galaxy"
+        OffsetX="-0.0036134627346070466"
+        OffsetY="-0.00442108531990417"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0.21387968329000004"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://data1.wwtassets.org/feeds/eso/potw1126a/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="eso|potw1126a"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/G. Bono &amp;amp; CTIO</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/potw1126a/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/eso/potw1126a/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6713361002"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.690979851"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1031a.jpg"
+    ZoomLevel="4.33217898415762">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="1.0830447460394"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.364697765"
+        CenterY="-59.6713361002"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="1.5711803658"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1031aL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1031a"
+        Xcxstatus="queue:eso">
+        <Credits>ESO; This image of part of the Carina Nebula was created from images taken through red, green and blue filters with the Wide Field Im...</Credits>
+        <CreditsUrl>http://www.eso.org/public/images/eso1031a/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1031a.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;noirlab&quot;, &quot;itemid&quot;: &quot;noao-02174&quot;, &quot;publishedUTCISO8601&quot;: &quot;2020-06-30T21:34:03+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.642452288499435"
+    Magnitude="0"
+    Name="The Eta Carinae nebula, NGC 3372"
+    Opacity="100"
+    RA="10.74671410020898"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/noirlab/noao-02174/thumb.jpg"
+    ZoomLevel="3.6940014000000003">
+    <Description>The central portion of the Eta Carinae Nebula, NGC 3372, also known as the Keyhole Nebula, in the constellation of Carina. This gaseous bright nebula surrounds the peculiar variable star Eta Carinae, with overlying clouds of dark material. The nebula is 9000 light-years from Earth. Cerro Tololo 4-meter Blanco telescope, 1976: north is at the top.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.749568"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.3725992"
+        CenterY="-59.69848767"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="The Eta Carinae nebula, NGC 3372"
+        OffsetX="0.09544889414060001"
+        OffsetY="0.03954082809869999"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="10.324113132727"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://data1.wwtassets.org/feeds/noirlab/noao-02174/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xcxstatus="in:64276266975014bc743f1641">
+        <Credits>NOIRLab/NSF/AURA</Credits>
+        <CreditsUrl>https://noirlab.edu/public/images/noao-02174/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/noirlab/noao-02174/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;noirlab&quot;, &quot;itemid&quot;: &quot;noao-02192&quot;, &quot;publishedUTCISO8601&quot;: &quot;2020-06-30T21:34:03+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.642452288499435"
+    Magnitude="0"
+    Name="The Eta Carinae nebula, NGC 3372"
+    Opacity="100"
+    RA="10.74671410020898"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/noirlab/noao-02192/thumb.jpg"
+    ZoomLevel="3.6940014000000003">
+    <Description>The Eta Carinae nebula, NGC3372, also known as the Keyhole Nebula, as seen by the Curtis Schmidt telescope at the Cerro Tololo Interamerican Observatory in 1975. We also have an interesting narrow-band emission line image of this nebula. This gaseous bright nebula surrounds the peculiar variable star Eta Carinae, with overlying clouds of dark material, at a distance from Earth of about 9000 light-years. North is at the top.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.749568"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.3725992"
+        CenterY="-59.69848767"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="The Eta Carinae nebula, NGC 3372"
+        OffsetX="0.09544889414060001"
+        OffsetY="0.03954082809869999"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="10.324113132727"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://data1.wwtassets.org/feeds/noirlab/noao-02192/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="noirlab|noao-02192"
+        Xcxstatus="in:6427626d975014bc743f1650">
+        <Credits>NOIRLab/NSF/AURA</Credits>
+        <CreditsUrl>https://noirlab.edu/public/images/noao-02192/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/noirlab/noao-02192/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;eso&quot;, &quot;itemid&quot;: &quot;eso1208a&quot;, &quot;publishedUTCISO8601&quot;: &quot;2012-02-08T12:00:00+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.563623514169315"
+    Magnitude="0"
+    Name="ESO’s VLT reveals the Carina Nebula's hidden secrets"
+    Opacity="100"
+    RA="10.735179474405657"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/eso/eso1208a/thumb.jpg"
+    ZoomLevel="2.69361318369718">
+    <Description>This broad image of the Carina Nebula, a region of massive star formation in the southern skies, was taken in infrared light using the HAWK-I camera on ESO’s Very Large Telescope. Many previously hidden features, scattered across a spectacular celestial landscape of gas, dust and young stars, have emerged. #L</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.48472800764559354"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.027721281"
+        CenterY="-59.5636383252"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="ESO’s VLT reveals the Carina Nebula's hidden secrets"
+        OffsetX="1.4792724842699998e-05"
+        OffsetY="1.4792724842699998e-05"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0.07093433710306417"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://data1.wwtassets.org/feeds/eso/eso1208a/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="eso|eso1208a"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/T. Preibisch</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1208a/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/eso/eso1208a/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6414152808"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7369640892"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-etamosaicnm2.jpg"
+    ZoomLevel="1.7965956288512">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.4491489072128"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.054461338"
+        CenterY="-59.6414152808"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="43.9999999999999"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-etamosaicnm2L{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|etamosaicnm2"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/IDA/Danish 1.5 m/R.Gendler, ; The Carina Nebula is a large bright nebula that surrounds several clusters of stars. It contains two of the most massive and lum...</Credits>
+        <CreditsUrl>http://www.eso.org/public/images/etamosaicnm2/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-etamosaicnm2.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.684528"
+    Magnitude="0"
+    Name="Eta Carinae"
+    Opacity="100"
+    RA="10.7510338"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eta.jpg"
+    ZoomLevel="1.28307003392">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.32076750848"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.265507"
+        CenterY="-59.684528"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Eta Carinae"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0.95177631739"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="5"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-etaL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eta"
+        Xcxstatus="queue:eso">
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eta.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.5636383252"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7351814187333"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1208db.jpg"
+    ZoomLevel="1.08302432947298">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.270756082368246"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.027721281"
+        CenterY="-59.5636383252"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0.0709343371030642"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1208dbL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1208db"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/T. Preibisch; Colour-composite image of the Carina Nebula, revealing exquisite details in the stars and dust of the region. Several well known...</Credits>
+        <CreditsUrl>http://www.eso.org/public/images/eso1208db/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1208db.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.5636418433"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7351571645333"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1208dc.jpg"
+    ZoomLevel="1.08248301703332">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.27062075425833"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.027357468"
+        CenterY="-59.5636418433"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0.124735544162672"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1208dcL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1208dc"
+        Xcxstatus="queue:eso">
+        <Credits>ESO; Colour-composite image of the Carina Nebula, revealing exquisite details in the stars and dust of the region. Several well known...</Credits>
+        <CreditsUrl>http://www.eso.org/public/images/eso1208dc/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1208dc.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="1"
+    Classification="Galaxy"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.685"
+    Magnitude="0"
+    Name="Eta Carinae"
+    Opacity="100"
+    RA="10.751"
+    Rotation="0"
+    ZoomLevel="1">
+    <ForegroundImageSet>
+      <ImageSet BandPass="XRay"
+        BaseDegreesPerTile="0.050007609079808"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.265"
+        CenterY="-59.685"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Eta Carinae"
+        OffsetX="-0.000826102260931672"
+        OffsetY="0.000267318367767374"
+        Projection="Tan"
+        QuadTreeMap="0123"
+        Rotation="0"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://r{S:3}.ortho.tiles.virtualearth.net/tiles/wsa0000000113{Q}?g=131"
+        WidthFactor="2"
+        Xcxstatus="in:6539489db493728d11b82ec3">
+        <Credits>NASA/CXC/GSFC/M.Corcoran et al.</Credits>
+        <CreditsUrl>https://chandra.harvard.edu/photo/2007/etacar/more.html#img1</CreditsUrl>
+        <ThumbnailUrl>http://www.worldwidetelescope.org/wwtweb/thumbnail.aspx?name=3920979722</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.665583877"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7447788243333"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1839b.jpg"
+    ZoomLevel="0.79004266138583">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.197510665346458"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.171682365"
+        CenterY="-59.665583877"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="179.82"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="3"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1839bL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1839b"
+        Xcxstatus="queue:eso">
+        <Credits>SPECULOOS Team/E. Jehin/ESO; This first light image from the Europa telescope at the SPECULOOS Southern Observatory (SSO) shows the heart of the Carina Nebul...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1839b/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1839b.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-58.62021596141634"
+    Magnitude="0"
+    Name="Carina Nebula Jets (NIRCam Narrowband Filters)"
+    Opacity="100"
+    RA="10.614203116166777"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/packages/2022/12_jwst/carinanebula3/thumb.jpg"
+    ZoomLevel="0.7191631631817641">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="0.13667456902612707"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="159.2130371378"
+        CenterY="-58.620219088972"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula Jets (NIRCam Narrowband Filters)"
+        OffsetX="4.170976837955489e-06"
+        OffsetY="4.170976837955538e-06"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="102.97999999999995"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://data1.wwtassets.org/packages/2022/12_jwst/carinanebula3/{1}/{3}/{3}_{2}.png"
+        WidthFactor="2"
+        Xcxstatus="in:642761de975014bc743f158e">
+        <Credits>NASA, ESA, CSA, and STScI, J. DePasquale (STScI)</Credits>
+        <CreditsUrl>https://esawebb.org/images/carinanebula3/</CreditsUrl>
+        <Description>Scientists taking a “deep dive” into one of the iconic first images from the NASA/ESA/CSA James Webb Space Telescope have discovered dozens of energetic jets and outflows from young stars previously hidden by dust clouds. The discovery marks the beginning of a new era of investigating how stars like our Sun form, and how the radiation from nearby massive stars might affect the development of planets. Dozens of previously hidden jets and outflows from young stars are revealed in this new image from Webb’s Near-Infrared Camera (NIRCam). This image separates out several wavelengths of light from the First Image revealed on 12 July 2022, which highlights molecular hydrogen, a vital ingredient for star formation.  The Cosmic Cliffs, a region at the edge of a gigantic, gaseous cavity within the star cluster NGC 3324, has long intrigued astronomers as a hotbed for star formation. While well-studied by the NASA/ESA Hubble Space Telescope, many details of star formation in NGC 3324 remain hidden at visible-light wavelengths. Webb is perfectly primed to tease out these long-sought-after details since it is built to detect jets and outflows seen only in the infrared at high resolution. Webb’s capabilities also allow researchers to track the movement of other features previously captured by Hubble. Recently, by analyzing data from a specific wavelength of infrared light (4.7 microns), astronomers discovered two dozen previously unknown outflows from extremely young stars revealed by molecular hydrogen. Webb’s observations uncovered a gallery of objects ranging from small fountains to burbling behemoths that extend light-years from the forming stars. Many of these protostars are poised to become low mass stars, like our Sun. Molecular hydrogen is a vital ingredient for making new stars and an excellent tracer of the early stages of their formation. As young stars gather material from the gas and dust that surround them, most also eject a fraction of that material back out again from their polar regions in jets and outflows. These jets then act like a snowplow, bulldozing into the surrounding environment. Visible in Webb’s observations is the molecular hydrogen getting swept up and excited by these jets. Previous observations of jets and outflows looked mostly at nearby regions and more evolved objects that are already detectable in the visual wavelengths seen by Hubble. The unparalleled sensitivity of Webb allows observations of more distant regions, while its infrared optimization probes into the dust-sampling younger stages. Together this provides astronomers with an unprecedented view into environments that resemble the birthplace of our solar system. In analyzing the new Webb observations, astronomers are also gaining insights into how active these star-forming regions are, even in a relatively short time span. By comparing the position of previously known outflows in this region caught by Webb, to archival data by Hubble from 16 years ago, the scientists were able to track the speed and direction in which the jets are moving. This science was conducted on observations collected as part of Webb’s Early Release Observations Program. The paper was published in the Monthly Notices of the Royal Astronomical Society in December 2022.  In this image, red, green, and blue were assigned to Webb’s NIRCam data at 4.7, 4.44, and 1.87 microns (F470N, F444W, and F187N filters, respectively). [Image Description: The image is divided horizontally by an undulating line between a orange-burgundy cloudscape forming a nebula along the bottom portion and a comparatively blue upper portion. Speckled across both portions is a starfield, showing innumerable stars of many sizes.]</Description>
+        <ThumbnailUrl>http://data1.wwtassets.org/packages/2022/12_jwst/carinanebula3/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-58.62016759655853"
+    Magnitude="0"
+    Name="NIRCam Image of the “Cosmic Cliffs” in Carina"
+    Opacity="100"
+    RA="10.614202486597234"
+    Rotation="0"
+    Thumbnail="https://data1.wwtassets.org/feeds/jwst/weic2205a/thumb.jpg"
+    ZoomLevel="0.7175139863940001">
+    <Description>What looks much like craggy mountains on a moonlit evening is actually the edge of a nearby, young, star-forming region NGC 3324 in the Carina Nebula. Captured in infrared light by the Near-Infrared Camera (NIRCam) on the NASA/ESA/CSA James Webb Space Telescope, this image reveals previously obscured areas of star birth. Called the Cosmic Cliffs, the region is actually the edge of a gigantic, gaseous cavity within NGC 3324, roughly 7,600 light-years away. The cavernous area has been carved from the nebula by the intense ultraviolet radiation and stellar winds from extremely massive, hot, young stars located in the centre of the bubble, above the area shown in this image. The high-energy radiation from these stars is sculpting the nebula’s wall by slowly eroding it away. NIRCam – with its crisp resolution and unparalleled sensitivity – unveils hundreds of previously hidden stars, and even numerous background galaxies. Several prominent features in this image are described below. The “steam” that appears to rise from the celestial “mountains” is actually hot, ionised gas and hot dust streaming away from the nebula due to intense, ultraviolet radiation. Dramatic pillars rise above the glowing wall of gas, resisting the blistering ultraviolet radiation from the young stars. Bubbles and cavities are being blown by the intense radiation and stellar winds of newborn stars. Protostellar jets and outflows, which appear in gold, shoot from dust-enshrouded, nascent stars. A “blow-out” erupts at the top-centre of the ridge, spewing gas and dust into the interstellar medium. An unusual “arch” appears, looking like a bent-over cylinder. This period of very early star formation is difficult to capture because, for an individual star, it lasts only about 50,000 to 100,000 years – but Webb’s extreme sensitivity and exquisite spatial resolution have chronicled this rare event. Located roughly 7,600 light-years away, NGC 3324 was first catalogued by James Dunlop in 1826. Visible from the Southern Hemisphere, it is located at the northwest corner of the Carina Nebula (NGC 3372), which resides in the constellation Carina. The Carina Nebula is home to the Keyhole Nebula and the active, unstable supergiant star called Eta Carinae. NIRCam was built by a team at the University of Arizona and Lockheed Martin’s Advanced Technology Center. For a full array of Webb’s first images and spectra, including downloadable files, please visit: https://esawebb.org/initiatives/webbs-first-images/</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="0.13653884928"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="159.21261854583"
+        CenterY="-58.62001801087"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="NIRCam Image of the “Cosmic Cliffs” in Carina"
+        OffsetX="-9.260001991184237e-05"
+        OffsetY="0.0002419173874739555"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="102.98495181249"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="https://data1.wwtassets.org/feeds/jwst/weic2205a/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xcxstatus="queue:jwst">
+        <Credits>NASA, ESA, CSA, and STScI</Credits>
+        <CreditsUrl>https://esawebb.org/images/weic2205a/</CreditsUrl>
+        <ThumbnailUrl>https://data1.wwtassets.org/feeds/jwst/weic2205a/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-58.620167596399455"
+    Magnitude="0"
+    Name="JWST Carina MIRI"
+    Opacity="100"
+    RA="10.614202486602357"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/packages/2022/07_jwst/carina_miri/thumb.jpg"
+    ZoomLevel="0.7175138317174115">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="0.13608475168336676"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="159.225778067319"
+        CenterY="-58.6133228431339"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="JWST Carina MIRI"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="117.79623295101801"
+        Sparse="False"
+        StockSet="False"
+        TileLevels="6"
+        Url="http://data1.wwtassets.org/packages/2022/07_jwst/carina_miri/{1}/{3}/{3}_{2}.png"
+        WidthFactor="2"
+        Xcxstatus="in:642761e7975014bc743f15a2">
+        <ThumbnailUrl>http://data1.wwtassets.org/packages/2022/07_jwst/carina_miri/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="3.36333333333333"
+    Classification="Nebula"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6480555555556"
+    Magnitude="0"
+    Name="Light and Shadow in the Carina Nebula (NGC 3372)"
+    Opacity="100"
+    RA="10.7453"
+    Rotation="0"
+    ZoomLevel="0.4">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.116951513885838"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.178898367045"
+        CenterY="-59.6484568272354"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Light and Shadow in the Carina Nebula (NGC 3372)"
+        Projection="Tan"
+        QuadTreeMap="0123"
+        Rotation="177.823624213756"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="3"
+        Url="http://r{S:2}.ortho.tiles.virtualearth.net/tiles/wsa0000002132{Q}?g=138"
+        WidthFactor="2"
+        Xastropix_ids="stsci|2000-06a"
+        Xcxstatus="queue:hubble">
+        <Credits>Image Credit: NASA, The Hubble Heritage Team (AURA/STScI)</Credits>
+        <CreditsUrl>http://hubblesite.org/contents/news-releases/2000/news-2000-06.html</CreditsUrl>
+        <ThumbnailUrl>http://www.worldwidetelescope.org/wwtweb/thumbnail.aspx?name=1353700001</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.4952288836"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7347401134"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic1007c.jpg"
+    ZoomLevel="0.361596629277082">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0903991573192704"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.021101701"
+        CenterY="-59.4952288836"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-165.4"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="5"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-heic1007cL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|heic1007c"
+        Xcorepipe_ids="hst|heic1007c"
+        Xcxstatus="queue:hubble">
+        <Credits>NASA, ESA and M. Livio and the H; This craggy fantasy mountaintop enshrouded by wispy clouds looks like a bizarre landscape from Tolkien’s The Lord of the Rings. ...</Credits>
+        <CreditsUrl>https://esahubble.org/images/heic1007c/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic1007c.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-58.61319344609278"
+    Magnitude="0"
+    Name="Combined NIRCam and MIRI Image of the “Cosmic Cliffs” in Carina"
+    Opacity="100"
+    RA="10.6150436019235"
+    Rotation="0"
+    Thumbnail="https://data1.wwtassets.org/feeds/jwst/weic2205b/thumb.jpg"
+    ZoomLevel="0.33185853500076146">
+    <Description>Astronomers using the NASA/ESA/CSA James Webb Space Telescope combined the capabilities of the telescope’s two cameras to create a never-before-seen view of a star-forming region in the Carina Nebula. Captured in infrared light by the Near-Infrared Camera (NIRCam) and Mid-Infrared Instrument (MIRI), this combined image reveals previously invisible areas of star birth. What looks much like craggy mountains on a moonlit evening is actually the edge of a nearby, young, star-forming region known as NGC 3324. Called the Cosmic Cliffs, this rim of a gigantic, gaseous cavity is roughly 7,600 light-years away. The cavernous area has been carved from the nebula by the intense ultraviolet radiation and stellar winds from extremely massive, hot, young stars located in the centre of the bubble, above the area shown in this image. The high-energy radiation from these stars is sculpting the nebula’s wall by slowly eroding it away. NIRCam – with its crisp resolution and unparalleled sensitivity – unveils hundreds of previously hidden stars, and even numerous background galaxies. In MIRI’s view, young stars and their dusty, planet-forming disks shine brightly in the mid-infrared, appearing pink and red. MIRI reveals structures that are embedded in the dust and uncovers the stellar sources of massive jets and outflows. With MIRI, the organic, soot-like material on the surface of the ridges glows, giving the appearance of jagged rocks. Several prominent features in this image are described below. The faint “steam” that appears to rise from the celestial “mountains” is actually hot, ionised gas and hot dust streaming away from the nebula due to intense, ultraviolet radiation. Peaks and pillars rise above the glowing wall of gas, resisting the blistering ultraviolet radiation from the young stars. Bubbles and cavities are being blown by the intense radiation and stellar winds of newborn stars. Protostellar jets and outflows, which appear in gold, shoot from dust-enshrouded, nascent stars. MIRI uncovers the young, stellar sources producing these features. For example, a feature at left that looks like a comet with NIRCam is revealed with MIRI to be one cone of an outflow from a dust-enshrouded, newborn star. A “blow-out” erupts at the top-centre of the ridge, spewing material into the interstellar medium. MIRI sees through the dust to unveil the star responsible for this phenomenon. An unusual “arch,” looking like a bent-over cylinder, appears in all wavelengths shown here. This period of very early star formation is difficult to capture because, for an individual star, it lasts only about 50,000 to 100,000 years – but Webb’s extreme sensitivity and exquisite spatial resolution have chronicled this rare event. NGC 3324 was first catalogued by James Dunlop in 1826. Visible from the Southern Hemisphere, it is located at the northwest corner of the Carina Nebula (NGC 3372), which resides in the constellation Carina. The Carina Nebula is home to the Keyhole Nebula and the active, unstable supergiant star called Eta Carinae. NIRCam was built by a team at the University of Arizona and Lockheed Martin’s Advanced Technology Center. MIRI was developed as a partnership between NASA and ESA (European Space Agency), with NASA’s Jet Propulsion Laboratory leading the U.S. efforts and a multi-national consortium of European astronomical institutes contributing for ESA. For a full array of Webb’s first images and spectra, including downloadable files, please visit: https://esawebb.org/initiatives/webbs-first-images/</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="0.1365409594345788"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="159.2264711738712"
+        CenterY="-58.62168136849538"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Combined NIRCam and MIRI Image of the “Cosmic Cliffs” in Carina"
+        OffsetX="0.007310584896281588"
+        OffsetY="-0.004333734006372947"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="117.78919767707004"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="6"
+        Url="https://data1.wwtassets.org/feeds/jwst/weic2205b/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xcxstatus="queue:jwst">
+        <Credits>NASA, ESA, CSA, and STScI</Credits>
+        <CreditsUrl>https://esawebb.org/images/weic2205b/</CreditsUrl>
+        <ThumbnailUrl>https://data1.wwtassets.org/feeds/jwst/weic2205b/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.5009622222"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7349913026667"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic1007f.jpg"
+    ZoomLevel="0.292706648221286">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="0.0731766620553216"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.02486954"
+        CenterY="-59.5009622222"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-165.42"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="3"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-heic1007fL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|heic1007f"
+        Xcorepipe_ids="hst|heic1007f"
+        Xcxstatus="queue:hubble">
+        <Credits>NASA, ESA, M. Livio and the Hubb; This is a NASA Hubble Space Telescope near-infrared image of a pillar of gas and dust, three light-years tall, that is being eat...</Credits>
+        <CreditsUrl>https://esahubble.org/images/heic1007f/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic1007f.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="1"
+    Classification="Star"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6847222222222"
+    Magnitude="0"
+    Name="Eta Carinae: A Star On the Brink of Destruction"
+    Opacity="100"
+    RA="10.7511111111111"
+    Rotation="0"
+    ZoomLevel="0.281666666666667">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0282051613017553"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.2650836"
+        CenterY="-59.6847142"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Eta Carinae: A Star On the Brink of Destruction"
+        Projection="Tan"
+        QuadTreeMap="0123"
+        Rotation="173.44015848717"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="3"
+        Url="http://r{S:3}.ortho.tiles.virtualearth.net/tiles/wsa0000000213{Q}?g=138"
+        WidthFactor="2"
+        Xastropix_ids="stsci|1994-09a"
+        Xcxstatus="queue:hubble">
+        <Credits>Credit: J. Hester/Arizona state University NASA.</Credits>
+        <CreditsUrl>http://hubblesite.org/contents/news-releases/1994/news-1994-09.html</CreditsUrl>
+        <ThumbnailUrl>http://www.worldwidetelescope.org/wwtweb/thumbnail.aspx?name=477678583</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;noirlab&quot;, &quot;itemid&quot;: &quot;noirlab2025a&quot;, &quot;publishedUTCISO8601&quot;: &quot;2020-10-05T06:00:00+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.58884189267985"
+    Magnitude="0"
+    Name="Carina Nebula western wall (with adaptive optics)"
+    Opacity="100"
+    RA="10.725169418106939"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/noirlab/noirlab2025a/thumb.jpg"
+    ZoomLevel="0.26128700013710826">
+    <Description>A 50-trillion-km (33-trillion-mile, or 5 light-year) long section of the western wall in the Carina Nebula, as observed with adaptive optics on the Gemini South telescope. This mountainous section of the nebula reveals a number of unusual structures including a long series of parallel ridges that could be produced by a magnetic field, a remarkable almost perfectly smooth wave, and fragments that appear to be in the process of being sheared off the cloud by a strong wind. There is also evidence for a jet of material ejected from a newly-formed star. The exquisite detail seen in the image is in part due to a technology known as adaptive optics, which resulted in a ten-fold improvement in the resolution of the research team’s observations.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.06657656219279359"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.877509173"
+        CenterY="-59.5888581524"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula western wall (with adaptive optics)"
+        OffsetX="1.6254043504099998e-05"
+        OffsetY="1.6254043504099998e-05"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="89.98000000000009"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://data1.wwtassets.org/feeds/noirlab/noirlab2025a/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="noirlab|noirlab2025a"
+        Xcxstatus="in:6427630b975014bc743f179e">
+        <Credits>International Gemini Observatory/NOIRLab/NSF/AURA Acknowledgment:  PI: Patrick Hartigan (Rice University) Image processing: Patrick Hartigan (Rice University), Travis Rector (University of Alaska Anchorage), Mahdi Zamani &amp;amp; Davide de Martin</Credits>
+        <CreditsUrl>https://noirlab.edu/public/images/noirlab2025a/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/noirlab/noirlab2025a/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Annotation="{&quot;channel&quot;: &quot;noirlab&quot;, &quot;itemid&quot;: &quot;noirlab2025d&quot;, &quot;publishedUTCISO8601&quot;: &quot;2020-10-05T06:00:00+00:00&quot;}"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.58884189267985"
+    Magnitude="0"
+    Name="Carina Nebula Western Wall (without adaptive optics)"
+    Opacity="100"
+    RA="10.725169418106939"
+    Rotation="0"
+    Thumbnail="http://data1.wwtassets.org/feeds/noirlab/noirlab2025d/thumb.jpg"
+    ZoomLevel="0.26128700013710826">
+    <Description>A 50-trillion-km (33-trillion-mile, or 5 light-year) long section of the western wall in the Carina Nebula, observed without adaptive optics.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.06657656219279359"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.877509173"
+        CenterY="-59.5888581524"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula Western Wall (without adaptive optics)"
+        OffsetX="1.6254043504099998e-05"
+        OffsetY="1.6254043504099998e-05"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="89.98000000000009"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://data1.wwtassets.org/feeds/noirlab/noirlab2025d/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xastropix_ids="noirlab|noirlab2025d"
+        Xcxstatus="in:6427630b975014bc743f179f">
+        <Credits>International Gemini Observatory/NOIRLab/NSF/AURA. Acknowledgment:  PI: Patrick Hartigan (Rice University) Image processing: Patrick Hartigan (Rice University), Travis Rector (University of Alaska Anchorage), Mahdi Zamani &amp;amp; Davide de Martin</Credits>
+        <CreditsUrl>https://noirlab.edu/public/images/noirlab2025d/</CreditsUrl>
+        <ThumbnailUrl>http://data1.wwtassets.org/feeds/noirlab/noirlab2025d/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-60.45326529714245"
+    Magnitude="0"
+    Name="Hubble Celebrates its 31st anniversary with a magnificent view of AG Carinae"
+    Opacity="100"
+    RA="10.936620234220097"
+    Rotation="0"
+    Thumbnail="https://data1.wwtassets.org/feeds/hst/heic2105a/thumb.jpg"
+    ZoomLevel="0.25579319892">
+    <Description>In celebration of the 31st anniversary of the launch of the NASA/ESA Hubble Space Telescope, astronomers aimed the celebrated observatory at one of the brightest stars seen in our galaxy to capture its beauty. The giant star featured in this latest Hubble Space Telescope anniversary image is waging a tug-of-war between gravity and radiation to avoid self-destruction. The star, called AG Carinae, is surrounded by an expanding shell of gas and dust. The nebula is about five light-years wide, which equals the distance from here to our nearest star, Alpha Centauri.</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0451311616"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="164.04815873218"
+        CenterY="-60.4535634456"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Hubble Celebrates its 31st anniversary with a magnificent view of AG Carinae"
+        OffsetX="-0.0005861559043404865"
+        OffsetY="-0.00023982454899059653"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-49.90435689547"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="https://data1.wwtassets.org/feeds/hst/heic2105a/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xcorepipe_ids="hst|heic2105a"
+        Xcxstatus="queue:hubble">
+        <Credits>NASA, ESA and STScI</Credits>
+        <CreditsUrl>https://esahubble.org/images/heic2105a/</CreditsUrl>
+        <ThumbnailUrl>https://data1.wwtassets.org/feeds/hst/heic2105a/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.8051892309"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.6893329526667"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639e.jpg"
+    ZoomLevel="0.22816245465129">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0570406136628224"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.33999429"
+        CenterY="-59.8051892309"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="90"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="2"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1639eL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1639e"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/A. McLeod; This image was taken by the MUSE instrument, mounted on ESO’s Very Large Telescope and shows the region R45 within the Carina Ne...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1639e/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639e.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.5597746461"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7324495556"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639g.jpg"
+    ZoomLevel="0.227675274900275">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0569188187250688"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.986743334"
+        CenterY="-59.5597746461"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-180"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="2"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1639gL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1639g"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/A. McLeod; The prominent dark patches, in the central region and to the right of the image are a so called Bok globule: these are isolated ...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1639g/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639g.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.5683228916"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7274905918667"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639f.jpg"
+    ZoomLevel="0.227672502581248">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.056918125645312"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.912358878"
+        CenterY="-59.5683228916"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="90.08"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="2"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1639fL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1639f"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/A. McLeod; This pillar is part of the massive star cluster Trumpler 14, within the Carina Nebula, 7500 light-years away. The image was take...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1639f/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639f.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6522735568"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7421090417333"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639d.jpg"
+    ZoomLevel="0.2276699021824">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0569174755456"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.131635626"
+        CenterY="-59.6522735568"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-179.98"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="2"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1639dL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1639d"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/A. McLeod; This image was taken by the MUSE instrument, mounted on ESO’s Very Large Telescope and shows the region R37 within the Carina Ne...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1639d/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639d.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.726282461"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.6957651088"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639a.jpg"
+    ZoomLevel="0.227403340499354">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0568508351248384"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.436476632"
+        CenterY="-59.726282461"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="89.92"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="2"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1639aL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1639a"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/A. McLeod; This image was taken by the MUSE instrument, mounted on ESO’s Very Large Telescope and shows the region R44 within the Carina Ne...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1639a/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639a.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.5811282395"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.730004637"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-opo1029a.jpg"
+    ZoomLevel="0.227372587445453">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0568431468613632"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.950069555"
+        CenterY="-59.5811282395"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="57.58"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-opo1029aL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|opo1029a"
+        Xcorepipe_ids="hst|opo1029a"
+        Xcxstatus="queue:hubble">
+        <Credits>NASA, ESA, and the Hubble Herita; Enjoying a frozen treat on a hot summer day can leave a sticky mess as it melts in the Sun and deforms. In the cold vacuum of sp...</Credits>
+        <CreditsUrl>https://esahubble.org/images/opo1029a/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-opo1029a.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.5111305981"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7346101788667"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639h.jpg"
+    ZoomLevel="0.227172995483648">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.056793248870912"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.019152683"
+        CenterY="-59.5111305981"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-180"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="2"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1639hL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1639h"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/A. McLeod; This craggy fantasy mountaintop enshrouded by wispy clouds looks like a bizarre landscape. But it is indeed a pillar of gas and ...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1639h/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639h.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-58.6368735"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.61572424"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-opo0834a.jpg"
+    ZoomLevel="0.226476556288">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="0.056619139072"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="159.2358636"
+        CenterY="-58.6368735"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="99.95"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-opo0834aL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|opo0834a"
+        Xcorepipe_ids="hst|opo0834a"
+        Xcxstatus="queue:hubble">
+        <Credits>NASA, ESA, and The Hubble Herita; Located in the Southern Hemisphere, NGC 3324 is at the northwest corner of the Carina Nebula (NGC 3372), home of the Keyhole Neb...</Credits>
+        <CreditsUrl>https://esahubble.org/images/opo0834a/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-opo0834a.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.2097991354"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7588065622"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639c.jpg"
+    ZoomLevel="0.2241692047872">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0560423011968"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.382098433"
+        CenterY="-59.2097991354"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-180.6"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="2"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/ESO-eso1639cL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="eso|eso1639c"
+        Xcxstatus="queue:eso">
+        <Credits>ESO/A. McLeod; This image was taken by the MUSE instrument, mounted on ESO’s Very Large Telescope and shows the region R18 within the Carina Ne...</Credits>
+        <CreditsUrl>https://www.eso.org/public/images/eso1639c/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-ESO-eso1639c.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6837534"
+    Magnitude="0"
+    Name="Eta Carinae"
+    Opacity="100"
+    RA="10.75114296"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Chandra-263.jpg"
+    ZoomLevel="0.212707281188571">
+    <ForegroundImageSet>
+      <ImageSet BandPass="XRay"
+        BaseDegreesPerTile="0.0531768202971429"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.2671444"
+        CenterY="-59.6837534"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Eta Carinae"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0.2"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Chandra-263L{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="chandra|263"
+        Xcxstatus="in:6596ca6f293f0a5746370297">
+        <Credits>NASA/CXC/SAO; The Chandra X-ray image shows the complex nature of the region around Eta Carinae, a massive supergiant star that is 7,500 light...</Credits>
+        <CreditsUrl>https://chandra.harvard.edu/photo/1999/0099/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Chandra-263.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.685"
+    Magnitude="0"
+    Name="Eta Carinae"
+    Opacity="100"
+    RA="10.751"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Chandra-359.jpg"
+    ZoomLevel="0.197121460456608">
+    <ForegroundImageSet>
+      <ImageSet BandPass="XRay"
+        BaseDegreesPerTile="0.049280365114152"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.265"
+        CenterY="-59.685"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Eta Carinae"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Chandra-359L{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="chandra|359"
+        Xcxstatus="in:66070803dc7be96c90c533fd">
+        <Credits>X-ray: NASA/CXC/GSFC/M.Corcoran; This composite image of Eta Carinae from NASA's Chandra X-ray Observatory and Hubble Space Telescope shows the remnants of a mas...</Credits>
+        <CreditsUrl>https://chandra.harvard.edu/photo/2007/etacar/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Chandra-359.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6837276727433"
+    Magnitude="0"
+    Name="Eta Carinae"
+    Opacity="100"
+    RA="10.751094883285079"
+    Rotation="0"
+    Thumbnail="https://data1.wwtassets.org/feeds/chandra/2023-etacar/thumb.jpg"
+    ZoomLevel="0.19591286471655034">
+    <Description>A new movie made from over two decades of data from NASA’s Chandra X-ray Observatory shows a famous star system changing with time, as described in our latest press release . Eta Carinae contains two massive stars (one is about 90 times the mass of the Sun and the other is believed to be about 30 times the Sun’s mass).
+
+In the middle of the 19th century, skywatchers observed as Eta Carinae experienced a huge explosion that was dubbed the “Great Eruption.” During this event, Eta Carinae ejected between 10 and 45 times the mass of the Sun. This material became a dense pair of spherical clouds of gas, now called the Homunculus nebula, on opposite sides of the two stars. The Homunculus is clearly seen in a composite image of the Chandra data with optical light from the Hubble Space Telescope (blue, purple, and white).</Description>
+    <ForegroundImageSet>
+      <ImageSet BandPass="XRay"
+        BaseDegreesPerTile="0.040200541739506754"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.26699742816"
+        CenterY="-59.683786159069"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Eta Carinae"
+        OffsetX="0.00028989346567172465"
+        OffsetY="5.3297181699763635e-05"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="0.062412719210308595"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="https://data1.wwtassets.org/feeds/chandra/2023-etacar/L{1}X{2}Y{3}.png"
+        WidthFactor="2"
+        Xcorepipe_ids="chandra|2023-etacar"
+        Xcxstatus="skip">
+        <Credits>X-ray: NASA/SAO/GSFC/M. Corcoran et al.; Image Processing: L. Frattare, J. Major, N. Wolk (SAO/CXC)</Credits>
+        <CreditsUrl>https://chandra.harvard.edu/photo/2023/etacar/</CreditsUrl>
+        <ThumbnailUrl>https://data1.wwtassets.org/feeds/chandra/2023-etacar/thumb.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.9228441549"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7307874222667"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic0910f.jpg"
+    ZoomLevel="0.182083142868992">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.045520785717248"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.961811334"
+        CenterY="-59.9228441549"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="13.1"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-heic0910fL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|heic0910f"
+        Xcorepipe_ids="hst|heic0910f"
+        Xcxstatus="queue:hubble">
+        <Credits>NASA, ESA and the Hubble SM4 ERO; Composed of gas and dust, the pictured pillar resides in a tempestuous stellar nursery called the Carina Nebula, located 7500 li...</Credits>
+        <CreditsUrl>https://esahubble.org/images/heic0910f/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic0910f.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.9228441549"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7307874222667"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic0910e.jpg"
+    ZoomLevel="0.182083142868992">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.045520785717248"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="160.961811334"
+        CenterY="-59.9228441549"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="13.1"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-heic0910eL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|heic0910e"
+        Xcorepipe_ids="hst|heic0910e"
+        Xcxstatus="queue:hubble">
+        <Credits>NASA, ESA and the Hubble SM4 ERO; Composed of gas and dust, the pictured pillar resides in a tempestuous stellar nursery called the Carina Nebula, located 7500 li...</Credits>
+        <CreditsUrl>https://esahubble.org/images/heic0910e/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic0910e.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.5017303111"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.734543318"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic1007e.jpg"
+    ZoomLevel="0.180707595052646">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.0451768987631616"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.01814977"
+        CenterY="-59.5017303111"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-117.22"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-heic1007eL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|heic1007e"
+        Xcorepipe_ids="hst|heic1007e"
+        Xcxstatus="queue:hubble">
+        <Credits>NASA, ESA, and M. Livio, The Hub; The NASA/ESA Hubble Space Telescope captured this billowing cloud of cold interstellar gas and dust rising from a tempestuous st...</Credits>
+        <CreditsUrl>https://esahubble.org/images/heic1007e/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic1007e.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6843723"
+    Magnitude="0"
+    Name="Eta Carinae"
+    Opacity="100"
+    RA="10.7511437733333"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Chandra-578.jpg"
+    ZoomLevel="0.160027746304">
+    <ForegroundImageSet>
+      <ImageSet BandPass="XRay"
+        BaseDegreesPerTile="0.040006936576"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.2671566"
+        CenterY="-59.6843723"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Eta Carinae"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-0.06"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="4"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Chandra-578L{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="chandra|578"
+        Xcxstatus="in:66f44184955f03d76f65978c">
+        <Credits>NASA/CXC/GSFC/K.Hamaguchi, et al.</Credits>
+        <CreditsUrl>https://chandra.harvard.edu/photo/2014/etacar/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Chandra-578.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.6393267999"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7411751224"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-potw1127a.jpg"
+    ZoomLevel="0.11409512313856">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.02852378078464"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.117626836"
+        CenterY="-59.6393267999"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-141.98"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="2"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-potw1127aL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|potw1127a"
+        Xcorepipe_ids="hst|potw1127a"
+        Xcxstatus="queue:hubble">
+        <Credits>ESA/Hubble &amp; NASA ; Looking like an elegant abstract art piece painted by talented hands, this picture is actually a NASA/ESA Hubble Space Telescope...</Credits>
+        <CreditsUrl>https://esahubble.org/images/potw1127a/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-potw1127a.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="CAR"
+    DataSetType="Sky"
+    Dec="-59.5082083"
+    Magnitude="0"
+    Name="Carina Nebula"
+    Opacity="100"
+    RA="10.7339955866667"
+    Rotation="0"
+    Thumbnail="http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic1007a.jpg"
+    ZoomLevel="0.08999202816">
+    <ForegroundImageSet>
+      <ImageSet BandPass="Visible"
+        BaseDegreesPerTile="0.02249800704"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="161.0099338"
+        CenterY="-59.5082083"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType=".png"
+        Generic="False"
+        Name="Carina Nebula"
+        Projection="Tan"
+        QuadTreeMap=""
+        Rotation="-165.49"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="3"
+        Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-heic1007aL{1}X{2}Y{3}.png"
+        WidthFactor="1"
+        Xastropix_ids="esahubble|heic1007a"
+        Xcorepipe_ids="hst|heic1007a"
+        Xcxstatus="queue:hubble">
+        <Credits>NASA, ESA, M. Livio and the Hubb; This craggy fantasy mountaintop enshrouded by wispy clouds looks like a bizarre landscape from Tolkien’s The Lord of the Rings. ...</Credits>
+        <CreditsUrl>https://esahubble.org/images/heic1007a/</CreditsUrl>
+        <ThumbnailUrl>http://wwtfiles.blob.core.windows.net/vamp/thumb-Hubble-heic1007a.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="PSC"
+    DataSetType="Sky"
+    Dec="0"
+    Magnitude="0"
+    Name="Vela-Carina IRAC2"
+    Opacity="100"
+    RA="0"
+    Rotation="0"
+    Thumbnail="http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac2/preview.jpg"
+    ZoomLevel="0">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="180"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="0"
+        CenterY="0"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType="png jpeg fits"
+        Generic="False"
+        MeanRadius="1"
+        Name="Vela-Carina IRAC2"
+        Projection="Healpix"
+        QuadTreeMap="0123"
+        ReferenceFrame="Sky"
+        Rotation="0"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="5"
+        Url="http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac2/Norder{0}/Dir{1}/Npix{2}"
+        WidthFactor="1">
+        <Credits>IRAP/CADE</Credits>
+        <CreditsUrl>http://cade.irap.omp.eu</CreditsUrl>
+        <Description>HiPS List ID: ov-gso/P/VELACAR/irac2</Description>
+        <ThumbnailUrl>http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac2/preview.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="PSC"
+    DataSetType="Sky"
+    Dec="0"
+    Magnitude="0"
+    Name="Vela-Carina IRAC3"
+    Opacity="100"
+    RA="0"
+    Rotation="0"
+    Thumbnail="http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac3/preview.jpg"
+    ZoomLevel="0">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="180"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="0"
+        CenterY="0"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType="png jpeg fits"
+        Generic="False"
+        MeanRadius="1"
+        Name="Vela-Carina IRAC3"
+        Projection="Healpix"
+        QuadTreeMap="0123"
+        ReferenceFrame="Sky"
+        Rotation="0"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="5"
+        Url="http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac3/Norder{0}/Dir{1}/Npix{2}"
+        WidthFactor="1">
+        <Credits>IRAP/CADE</Credits>
+        <CreditsUrl>http://cade.irap.omp.eu</CreditsUrl>
+        <Description>HiPS List ID: ov-gso/P/VELACAR/irac3</Description>
+        <ThumbnailUrl>http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac3/preview.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="PSC"
+    DataSetType="Sky"
+    Dec="0"
+    Magnitude="0"
+    Name="Vela-Carina IRAC4"
+    Opacity="100"
+    RA="0"
+    Rotation="0"
+    Thumbnail="http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac4/preview.jpg"
+    ZoomLevel="0">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="180"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="0"
+        CenterY="0"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType="png jpeg fits"
+        Generic="False"
+        MeanRadius="1"
+        Name="Vela-Carina IRAC4"
+        Projection="Healpix"
+        QuadTreeMap="0123"
+        ReferenceFrame="Sky"
+        Rotation="0"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="5"
+        Url="http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac4/Norder{0}/Dir{1}/Npix{2}"
+        WidthFactor="1">
+        <Credits>IRAP/CADE</Credits>
+        <CreditsUrl>http://cade.irap.omp.eu</CreditsUrl>
+        <Description>HiPS List ID: ov-gso/P/VELACAR/irac4</Description>
+        <ThumbnailUrl>http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac4/preview.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+  <Place Angle="0"
+    AngularSize="0"
+    Constellation="PSC"
+    DataSetType="Sky"
+    Dec="0"
+    Magnitude="0"
+    Name="Vela-Carina IRAC1"
+    Opacity="100"
+    RA="0"
+    Rotation="0"
+    Thumbnail="http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac1/preview.jpg"
+    ZoomLevel="0">
+    <ForegroundImageSet>
+      <ImageSet BandPass="IR"
+        BaseDegreesPerTile="180"
+        BaseTileLevel="0"
+        BottomsUp="False"
+        CenterX="0"
+        CenterY="0"
+        DataSetType="Sky"
+        ElevationModel="False"
+        FileType="png jpeg fits"
+        Generic="False"
+        MeanRadius="1"
+        Name="Vela-Carina IRAC1"
+        Projection="Healpix"
+        QuadTreeMap="0123"
+        ReferenceFrame="Sky"
+        Rotation="0"
+        Sparse="True"
+        StockSet="False"
+        TileLevels="5"
+        Url="http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac1/Norder{0}/Dir{1}/Npix{2}"
+        WidthFactor="1">
+        <Credits>IRAP/CADE</Credits>
+        <CreditsUrl>http://cade.irap.omp.eu</CreditsUrl>
+        <Description>HiPS List ID: ov-gso/P/VELACAR_irac1</Description>
+        <ThumbnailUrl>http://cade.irap.omp.eu/documents/Ancillary/4Aladin/VELACAR_irac1/preview.jpg</ThumbnailUrl>
+      </ImageSet>
+    </ForegroundImageSet>
+  </Place>
+</Folder>
