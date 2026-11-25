@@ -3,6 +3,7 @@
        The order is the draw order: the top row is drawn on top. -->
   <section
     :class="['sl ui-panel', { 'is-active': active, 'is-collapsed': !open }]"
+    :style="{ '--min-rows': open ? Math.min(places.length, 4) : 0 }"
     :aria-label="name"
   >
     <header class="sl-header ui-panel-header">
@@ -298,7 +299,10 @@ function exportWtml() {
 .sl {
   display: flex;
   flex-direction: column;
-  flex: none;
+  // open lists share the parent's height: a long list shrinks and scrolls inside, but always shows
+  // up to 4 rows (header + toolbar + footer is about 7.25rem, a row 44px)
+  flex: 0 1 auto;
+  min-height: calc(7.25rem + var(--min-rows, 0) * 44px);
   overflow: hidden;
 
   // the list new selections go into
@@ -366,7 +370,6 @@ function exportWtml() {
 .sl-list {
   flex: 1 1 auto;
   min-height: 0;
-  max-height: 30vh;
   overflow-y: auto;
   padding-block: 2px;
   /* keep a slim lane for the scrollbar so it never sits on the row buttons */

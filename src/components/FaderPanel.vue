@@ -1,5 +1,5 @@
 <template>
-  <!-- Opacity sliders for the selected images that are shown and on screen (so there are only ever a few). -->
+  <!-- Opacity sliders for the listed images that are shown (not hidden). -->
   <section
     class="fader ui-panel"
     aria-label="Opacity"
@@ -10,7 +10,7 @@
       aria-controls="fader-rows"
       @click="open = !open"
     >
-      <span class="ui-label">Opacity <span class="ui-muted">{{ places.length }} on screen</span></span>
+      <span class="ui-label">Opacity <span class="ui-muted">{{ places.length }} shown</span></span>
       <v-icon
         :icon="open ? 'mdi-chevron-down' : 'mdi-chevron-up'"
         size="16"
@@ -25,35 +25,39 @@
         v-if="!places.length"
         class="fader-empty"
       >
-        Selected images that are shown and on screen appear here.
+        Shown images appear here.
       </p>
       <div
         v-for="place in places"
         :key="placeKey(place)"
-        class="fader-row"
+        :class="['fader-row', { 'is-off': valueOf(place) === 0 }]"
       >
-        <img
-          class="fader-thumb"
-          :src="place.get_thumbnailUrl()"
-          alt=""
+        <!-- click: fade to 0, click again: back to where it was -->
+        <button
+          class="fader-toggle"
+          :title="valueOf(place) === 0 ? `Restore ${place.get_name()}` : `Fade out ${place.get_name()}`"
+          :aria-pressed="valueOf(place) === 0"
+          @click="toggle(place)"
         >
-        <label
-          class="fader-name"
-          :for="`fader-${placeKey(place)}`"
-          :title="place.get_name()"
-        >{{ place.get_name() }}</label>
+          <img
+            class="fader-thumb"
+            :src="place.get_thumbnailUrl()"
+            alt=""
+          >
+          <span class="fader-name">{{ place.get_name() }}</span>
+        </button>
         <input
-          :id="`fader-${placeKey(place)}`"
           class="ui-range"
+          :aria-label="`Opacity of ${place.get_name()}`"
           type="range"
           min="0"
           max="1"
           step="0.01"
-          :value="opacity[placeKey(place)] ?? 1"
+          :value="valueOf(place)"
           @input="(e) => emit('set-opacity', place, Number((e.target as HTMLInputElement).value))"
           @keydown.stop
         >
-        <span class="fader-value">{{ Math.round((opacity[placeKey(place)] ?? 1) * 100) }}%</span>
+        <span class="fader-value">{{ Math.round(valueOf(place) * 100) }}%</span>
       </div>
     </div>
   </section>
@@ -64,10 +68,23 @@ import { useLocalStorage } from "@vueuse/core";
 import { Place } from "@wwtelescope/engine";
 import { placeKey } from "../utils/places";
 
-defineProps<{ places: Place[]; opacity: Record<string, number> }>();
+const props = defineProps<{ places: Place[]; opacity: Record<string, number> }>();
 const emit = defineEmits<{ "set-opacity": [place: Place, opacity: number] }>();
 
 const open = useLocalStorage("wwt-playground:fader-open", true);
+
+const valueOf = (place: Place) => props.opacity[placeKey(place)] ?? 1;
+// the level before fading out, per image (full if it was faded with the slider)
+const before: Record<string, number> = {};
+function toggle(place: Place) {
+  const key = placeKey(place);
+  if (valueOf(place) > 0) {
+    before[key] = valueOf(place);
+    emit("set-opacity", place, 0);
+  } else {
+    emit("set-opacity", place, before[key] ?? 1);
+  }
+}
 </script>
 
 <style lang="less">
@@ -123,16 +140,43 @@ const open = useLocalStorage("wwt-playground:fader-open", true);
 
 .fader-row {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 7.5rem 2.75em;
+  grid-template-columns: minmax(0, 1fr) 7.5rem 2.75em;
   align-items: center;
   gap: 8px;
   min-height: 26px;
+
+  // faded out: dim the thumbnail and name
+  &.is-off .fader-toggle {
+    opacity: 0.45;
+  }
+}
+
+.fader-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-text);
+  text-align: left;
+
+  &:hover {
+    background: var(--ui-hover);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--ui-accent-bright);
+    outline-offset: -1px;
+  }
 }
 
 .fader-thumb {
   width: 28px;
   height: 18px;
   object-fit: cover;
+  flex: none;
   border-radius: 2px;
   display: block;
 }

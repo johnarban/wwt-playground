@@ -60,7 +60,10 @@
         v-show="!showSplashScreen"
         id="wwt-overlay"
       >
-        <div id="top-content">
+        <div
+          id="top-content"
+          ref="topContent"
+        >
           <!-- Gallery: search and the view filter apply to every WTML below -->
           <section
             class="ui-panel gallery-panel"
@@ -182,7 +185,10 @@
         </div>
 
         <!-- Selection lists: each one builds a WTML. New picks go into the active list. -->
-        <div class="selection-stack">
+        <div
+          class="selection-stack"
+          :style="{ '--gallery-height': `${galleryHeight}px` }"
+        >
           <div class="ui-panel selection-toolbar">
             <span class="ui-label">Lists</span>
             <span
@@ -219,9 +225,25 @@
               hidden
               @change="onWtmlFile"
             >
+            <!-- collapsed lists: one small chip each; click to open -->
+            <div
+              v-if="collapsedLists.length"
+              class="list-chips"
+            >
+              <button
+                v-for="list in collapsedLists"
+                :key="list.id"
+                :class="['list-chip', { 'is-active': list.id === activeId }]"
+                :title="`Open ${list.name || 'Untitled'}${list.id === activeId ? ' (adding here)' : ''}`"
+                @click="list.open = true"
+              >
+                <span class="list-chip-name">{{ list.name || "Untitled" }}</span>
+                <span class="ui-muted">{{ list.places.length }}</span>
+              </button>
+            </div>
           </div>
           <SelectionList
-            v-for="list in lists"
+            v-for="list in openLists"
             :key="list.id"
             v-model="list.places"
             v-model:name="list.name"
@@ -346,7 +368,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { ref, reactive, computed, onMounted, nextTick, watch, shallowRef, markRaw, type Ref } from "vue";
 import { useDisplay } from "vuetify";
-import { watchThrottled, watchDebounced, useLocalStorage } from "@vueuse/core";
+import { watchThrottled, watchDebounced, useLocalStorage, useElementSize } from "@vueuse/core";
 
 /* WWT imports */
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
@@ -584,6 +606,11 @@ const lists = ref<ImageList[]>([]);
 const activeId = ref(0);
 let nextId = 1;
 const activeList = computed(() => lists.value.find((l) => l.id === activeId.value));
+const openLists = computed(() => lists.value.filter((l) => l.open));
+const collapsedLists = computed(() => lists.value.filter((l) => !l.open));
+// the lists panel may grow up to just under the gallery, whose height changes with its layout
+const topContent = ref<HTMLElement>();
+const { height: galleryHeight } = useElementSize(topContent);
 const activeKeys = computed(() => new Set(activeList.value?.places.map(placeKey)));
 // the gallery highlights the active list's images (as its own objects)
 const gallerySelected = computed(() => allPlaces.value.filter((p) => activeKeys.value.has(placeKey(p))));
@@ -655,9 +682,8 @@ watch(selected, (places) => {
 // which listed places have their center on screen (same rule as the markers), every 500 ms at most;
 // computed directly (lists are small) so it also works when markers are off
 const selectedInView = shallowRef(new Set<string>());
-const fadeable = computed(() =>
-  selected.value.filter((p) => visible[placeKey(p)] && selectedInView.value.has(placeKey(p))),
-);
+// the fader lists every shown image, on screen or not
+const fadeable = computed(() => selected.value.filter((p) => visible[placeKey(p)]));
 function readSelectedInView() {
   const canvas = document.querySelector(".wwtelescope-component canvas");
   const w = canvas?.clientWidth ?? 0;
@@ -695,7 +721,7 @@ function setVisible(place: Place, show: boolean) {
   layers.get(placeKey(place))?.set_enabled(show);
 }
 
-// per-image layer opacity (0-1); the fader shows the listed images that are shown and on screen
+// per-image layer opacity (0-1), set from the fader
 function setOpacity(place: Place, value: number) {
   opacity[placeKey(place)] = value;
   layers.get(placeKey(place))?.set_opacity(value);
@@ -1230,7 +1256,8 @@ The default DOM structure is basically
   right: 1rem;
   bottom: 4.5rem;
   width: ~"min(24rem, calc(100% - 2rem))";
-  max-height: 45%;
+  // up to just under the gallery: overlay padding (1rem) + gallery + a 0.5rem gap, above the logos (4.5rem)
+  max-height: calc(100% - 6rem - var(--gallery-height, 0px));
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1251,6 +1278,49 @@ The default DOM structure is basically
   .ui-label {
     margin-right: auto;
   }
+}
+
+.list-chips {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ui-line);
+}
+
+.list-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 8px;
+  color: var(--ui-text);
+  background: var(--ui-field);
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  font-size: var(--ui-fs-sm);
+
+  &:hover {
+    background: var(--ui-hover);
+  }
+
+  // the list new selections go into (same cue as an open list)
+  &.is-active {
+    border-color: var(--ui-accent-bright);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--ui-accent-bright);
+    outline-offset: 1px;
+  }
+}
+
+.list-chip-name {
+  max-width: 12rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .load-error {
