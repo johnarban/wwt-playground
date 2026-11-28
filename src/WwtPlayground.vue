@@ -39,12 +39,26 @@
               @activate="() => (showInfoSheet = !showInfoSheet)"
             >
             </icon-button>
-            <drop-target @imageset-loaded="(layer) => (imagesetToEdit = layer)" />
+            <drop-target
+              @imageset-loaded="
+                (layer) => {
+                  wtmlToEdit = null;
+                  imagesetToEdit = layer;
+                }
+              "
+              @wtml-loaded="
+                (url) => {
+                  imagesetToEdit = null;
+                  wtmlToEdit = url;
+                }
+              "
+            />
           </div>
           <div id="center-buttons"></div>
           <div id="right-buttons">
+            <ComparisonLayers />
             <ImagesetPositioner
-              wtml-url=" http://127.0.0.1:8080/index.wtml"
+              :wtml-url="wtmlToEdit"
               :imageset="imagesetToEdit"
             />
           </div>
@@ -139,6 +153,7 @@ import TabbedSheet from "./components/TabbedSheet.vue";
 import TabPage from "./components/TabPage.vue";
 import UserGuide from "./components/UserGuide.vue";
 import ImagesetPositioner from "./components/ImagesetPositioner.vue";
+import ComparisonLayers from "./components/ComparisonLayers.vue";
 import DropTarget from "./components/DropImageToImageset.vue";
 import SimbadResolver from "./components/SimbadResolver.vue";
 import { watchWwtContainerSize } from "./utils/wwtContainerSize.ts";
@@ -196,6 +211,7 @@ const accentColor2 = ref("#FC9954");
 const buttonColor = ref("#ffffff");
 
 const imagesetToEdit = shallowRef<ImageSetLayer | null>(null);
+const wtmlToEdit = ref<string | null>("http://127.0.0.1:8080/index.wtml");
 
 onMounted(() => {
   // Boilerplate to disable WWT and let the WebGlTest warning show if WebGL2 is not supported.
