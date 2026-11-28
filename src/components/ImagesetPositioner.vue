@@ -176,39 +176,6 @@
           :value="wtmlText"
         />
       </div>
-      <div
-        v-if="layer"
-        class="wtml-export"
-      >
-        <label for="wcs-original">Original WCS header (the one the image was tiled with)</label>
-        <textarea
-          id="wcs-original"
-          v-model="originalWcs"
-          class="wtml-export__text"
-          placeholder="Paste the header as one string (e.g. astropy's header.tostring()), or one card per line"
-        />
-        <p
-          v-if="wcs?.missing.length"
-          class="wtml-warning"
-        >
-          The header needs {{ wcs.missing.join(", ") }}.
-        </p>
-        <template v-else-if="wcs">
-          <p
-            v-if="Math.abs(wcs.crpixShift[0]) > 0.01 || Math.abs(wcs.crpixShift[1]) > 0.01"
-            class="wtml-warning"
-          >
-            The reference pixel moved {{ wcs.crpixShift.map((d) => d.toFixed(2)).join(", ") }} px from the original. It
-            should not move for a WTML toasty made from this header (check NAXIS1/2 and the tile levels).
-          </p>
-          <textarea
-            readonly
-            aria-label="Corrected WCS header"
-            class="wtml-export__text"
-            :value="wcs.header"
-          />
-        </template>
-      </div>
     </div>
   </div>
 </template>
@@ -222,7 +189,6 @@ import { ProjectionType } from "@wwtelescope/engine-types";
 import { useWtml } from "@/composables/useWtmlLoader";
 import { useImageSetManipulation } from "@/imageset_manipulation";
 import { imagesetToWtml, isSessionOnlyUrl } from "@/wtml";
-import { correctedWcs } from "@/wcs";
 
 // either a wtml url or an already loaded layer
 const prop = defineProps<{
@@ -284,15 +250,6 @@ const {
   commit,
   flipped,
 } = useImageSetManipulation(layer, true);
-
-// the corrected WCS needs the original header, for the image size and reference pixel
-const originalWcs = ref("");
-const wcs = computed(() => {
-  // the imageset isn't reactive, so read what changes it
-  void [offsetX.value, offsetY.value, angle.value, imagesetScale.value];
-  if (!layer.value || !originalWcs.value.trim()) return null;
-  return correctedWcs(layer.value.get_imageSet(), flipped.value, originalWcs.value);
-});
 
 const isSkyImage = computed(() => layer.value?.get_imageSet().get_projection() === ProjectionType.skyImage);
 
