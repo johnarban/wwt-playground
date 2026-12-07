@@ -40,7 +40,8 @@ export function parseWtml(text: string): { name: string; images: WtmlImage[] } {
     // as the engine reads them: parseFloat, and 0 when missing
     const num = (attr: string) => parseFloat(el.getAttribute(attr) ?? "0");
     images.push({
-      name: place.getAttribute("Name") || el.getAttribute("Name") || "Untitled",
+      // a WTML name can list alternates after a ";"
+      name: (place.getAttribute("Name") || el.getAttribute("Name") || "Untitled").split(";")[0].trim(),
       url,
       thumbnail: place.getAttribute("Thumbnail") || el.querySelector("ThumbnailUrl")?.textContent || "",
       zoom: Number(place.getAttribute("ZoomLevel")) || 0,

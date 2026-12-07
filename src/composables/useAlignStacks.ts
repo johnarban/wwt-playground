@@ -1,11 +1,13 @@
 import { ref, shallowRef } from "vue";
 import { engineStore } from "@wwtelescope/engine-pinia";
-import { D2R } from "@wwtelescope/astro";
+import { D2R, R2D } from "@wwtelescope/astro";
 import { WWTControl, type ImageSetLayer, type Imageset } from "@wwtelescope/engine";
 import { ProjectionType } from "@wwtelescope/engine-types";
 import { changedAlignment, parseWtml, patchWtml, type Alignment, type WtmlImage } from "@/utils/wtmlEdit";
 import { imagesetToWtml } from "@/wtml";
 import { resetTileGeometry } from "@/edit_tile_cache";
+import { createStudyImageset } from "@/imageset_manipulation";
+import { useImagesetLoader } from "@/composables/useImagesetLoader";
 
 /** One loaded WTML (or dropped image). Its current image is the one on the sky. */
 export interface Stack {
@@ -23,6 +25,10 @@ export interface Stack {
 }
 
 const imagesetFor = (image: WtmlImage) => WWTControl.singleton.getImageSetByUrl(image.url);
+
+/** Only a tan (tiled) or skyImage imageset has a place on the sky to move; an all-sky one (TOAST, Healpix) doesn't. */
+export const isPositionable = (iset: Imageset) =>
+  iset.get_projection() === ProjectionType.tan || iset.get_projection() === ProjectionType.skyImage;
 
 function alignmentOf(iset: Imageset): Alignment {
   return {
@@ -118,7 +124,7 @@ export function useAlignStacks() {
     if (!active) return;
     const followers = [...linked.value]
       .map((url) => WWTControl.singleton.getImageSetByUrl(url))
-      .filter((iset): iset is Imageset => !!iset && iset !== active)
+      .filter((iset): iset is Imageset => !!iset && iset !== active && isPositionable(iset))
       .map((iset): [Imageset, Alignment] => [iset, alignmentOf(iset)]);
     if (followers.length) snapshot = { active, from: alignmentOf(active), followers };
   }
@@ -138,13 +144,27 @@ export function useAlignStacks() {
   const linkedOthers = () => {
     const image = activeImage();
     if (!image || !isLinked(image)) return [];
-    return ([] as { name: string; shown: boolean }[]).concat(
-      ...stacks.value.map((s) =>
-        s.images
-          .filter((im) => im.url !== image.url && isLinked(im))
-          .map((im) => ({ name: im.name, shown: s.visible && s.images[s.current] === im })),
-      ),
-    );
+    // one entry per imageset: an image in two files (one URL) is one imageset
+    const byUrl = new Map<string, { name: string; shown: boolean; files: number }>();
+    for (const s of stacks.value) {
+      for (const im of s.images) {
+        if (im.url === image.url || !isLinked(im)) continue;
+        const shown = s.visible && s.images[s.current] === im;
+        const seen = byUrl.get(im.url);
+        if (seen) Object.assign(seen, { shown: seen.shown || shown, files: seen.files + 1 });
+        else byUrl.set(im.url, { name: im.name, shown, files: 1 });
+      }
+    }
+    return [...byUrl.values()].map((l) => ({ name: l.files > 1 ? `${l.name} (in ${l.files} files)` : l.name, shown: l.shown }));
+  };
+
+  /** the stack being edited is hidden, so a drag would move what can't be seen */
+  const activeHidden = () => stacks.value.some((s) => !s.locked && !s.visible);
+
+  /** "file · 4/25" for the stack being edited */
+  const activeContext = () => {
+    const stack = stacks.value.find((s) => !s.locked);
+    return stack ? `${stack.name} · ${stack.current + 1}/${stack.images.length}` : "";
   };
 
   function unlinkAll() {
@@ -197,8 +217,8 @@ export function useAlignStacks() {
     store.deleteLayer(layer.id);
   }
 
-  /** Show image i of the stack in place of the one it showed, and fly there. */
-  async function select(stack: Stack, i: number) {
+  /** Show image i of the stack in place of the one it showed, and (unless told not to) fly there. */
+  async function select(stack: Stack, i: number, fly = true) {
     const image = stack.images[i];
     if (!image) return;
     stack.current = i;
@@ -217,7 +237,7 @@ export function useAlignStacks() {
       layer.set_opacity(stack.opacity);
       applyOrder();
       updateActive();
-      goTo(image);
+      if (fly) goTo(image);
     } catch (err) {
       error.value = `${image.name}: ${err instanceof Error ? err.message : "could not be shown"}`;
     }
@@ -225,6 +245,12 @@ export function useAlignStacks() {
 
   /** A new stack goes on top, unlocked if nothing else is, and at half opacity if it covers others. */
   function add(stack: Omit<Stack, "id" | "current" | "locked" | "visible" | "opacity">) {
+    // a file can have several images with one name: number those, so they can be told apart
+    const count = new Map<string, number>();
+    stack.images.forEach((im) => count.set(im.name, (count.get(im.name) ?? 0) + 1));
+    stack.images.forEach((im, i) => {
+      if ((count.get(im.name) ?? 0) > 1) im.name = `${im.name} #${i + 1}`;
+    });
     stacks.value.unshift({
       ...stack,
       id: nextId++,
@@ -243,7 +269,8 @@ export function useAlignStacks() {
     const urls = new Set(([] as string[]).concat(...stacks.value.map((s) => s.images.map((im) => im.url))));
     const shared = parsed.images.filter((im) => urls.has(im.url)).map((im) => im.name);
     const stack = add({ fileName, name: parsed.name || fileName.replace(/\.(wtml|xml)$/i, ""), text, images: parsed.images });
-    await select(stack, 0);
+    // the view only moves to the new file if it is the one being edited
+    await select(stack, 0, !stack.locked);
     // the engine keeps one imageset per URL, so these move in both files
     if (shared.length) error.value = `${fileName} shares ${shared.length} image(s) with a loaded file, so an edit to one moves both: ${shared.join(", ")}`;
   }
@@ -260,15 +287,45 @@ export function useAlignStacks() {
     }
   }
 
-  async function loadUrl(url: string) {
+  /** quiet: a failure isn't reported (the load at startup, of a file that may not be there) */
+  async function loadUrl(url: string, quiet = false) {
     error.value = "";
     try {
       const response = await fetch(url);
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
       await loadText(await response.text(), url.split(/[?#]/)[0].split("/").pop() || "index.wtml", url);
     } catch (err) {
-      error.value = `${url}: ${err instanceof Error ? err.message : "could not load"}`;
+      if (!quiet) error.value = `${url}: ${err instanceof Error ? err.message : "could not load"}`;
     }
+  }
+
+  /** A JPEG or PNG becomes a stack of one, put in the middle of the view at about 2/3 of its size. */
+  function loadImage(file: File) {
+    error.value = "";
+    const image = new Image();
+    // the engine re-reads this URL whenever the tiles are rebuilt, so it is never revoked
+    image.src = URL.createObjectURL(file);
+    image.onerror = () => (error.value = `${file.name}: could not read the image`);
+    image.onload = async () => {
+      const rc = WWTControl.singleton.renderContext;
+      const fov = Math.min(rc.get_fovAngle(), (rc.get_fovAngle() * rc.width) / rc.height);
+      const { naturalWidth: w, naturalHeight: h } = image;
+      const iset = createStudyImageset(image.src, {
+        raDeg: store.raRad * R2D,
+        decDeg: store.decRad * R2D,
+        rotationDeg: -store.rollRad * R2D,
+        baseTileDegrees: fov / Math.max(w, h) / 1.5,
+        name: file.name,
+        creditsText: "Uploaded Image",
+        creditsUrl: "localhost",
+        // the reference pixel is the image center (y counts down from the top, so it's +height/2)
+        offsetX: w / 2,
+        offsetY: h / 2,
+      });
+      const layer = await useImagesetLoader(iset).ready;
+      layer.set_enabled(true);
+      addLayer(layer);
+    };
   }
 
   /** A dropped image is a stack of one, already on the sky. */
@@ -305,8 +362,6 @@ export function useAlignStacks() {
   /** Unlocking one stack locks all the others. */
   function setLocked(stack: Stack, locked: boolean) {
     stacks.value.forEach((s) => (s.locked = locked ? s === stack || s.locked : s !== stack));
-    // only what can be seen can be adjusted
-    if (!locked && !stack.visible) setVisible(stack, true);
     updateActive();
   }
 
@@ -319,7 +374,6 @@ export function useAlignStacks() {
   function setVisible(stack: Stack, visible: boolean) {
     stack.visible = visible;
     layers.get(stack.id)?.set_enabled(visible);
-    if (!visible && !stack.locked) setLocked(stack, true);
   }
 
   function setOpacity(stack: Stack, opacity: number) {
@@ -358,19 +412,23 @@ export function useAlignStacks() {
   return {
     stacks,
     error,
+    setError: (message: string) => (error.value = message),
     activeLayer,
     touch: () => {
       follow();
       tick.value++;
     },
     linkedOthers,
+    activeContext,
+    activeName: () => activeImage()?.name ?? "",
+    activeHidden,
     unlinkAll,
     isLinked,
     edited,
     editedCount,
     loadFile,
     loadUrl,
-    addLayer,
+    loadImage,
     select,
     remove,
     move,

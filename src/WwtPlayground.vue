@@ -39,15 +39,14 @@
               @activate="() => (showInfoSheet = !showInfoSheet)"
             >
             </icon-button>
-            <drop-target
-              @imageset-loaded="align.addLayer"
-              @wtml-loaded="align.loadFile"
-            />
           </div>
           <div id="center-buttons"></div>
           <div id="right-buttons">
             <ImagesetPositioner
               :layer="align.activeLayer.value"
+              :name="align.activeName()"
+              :context="align.activeContext()"
+              :hidden="align.activeHidden()"
               :linked="align.linkedOthers()"
               @change="align.touch"
               @go-to="align.goToActive"
@@ -147,7 +146,6 @@ import TabPage from "./components/TabPage.vue";
 import UserGuide from "./components/UserGuide.vue";
 import ImagesetPositioner from "./components/ImagesetPositioner.vue";
 import AlignStacks from "./components/AlignStacks.vue";
-import DropTarget from "./components/DropImageToImageset.vue";
 import SimbadResolver from "./components/SimbadResolver.vue";
 import { useAlignStacks } from "./composables/useAlignStacks";
 import { watchWwtContainerSize } from "./utils/wwtContainerSize.ts";
@@ -218,7 +216,8 @@ onMounted(() => {
 
   store.waitForReady().then(async () => {
     skyBackgroundImagesets.forEach((iset) => backgroundImagesets.push(iset));
-    align.loadUrl("http://127.0.0.1:8080/index.wtml");
+    // a local dev server's file, if there is one
+    align.loadUrl("http://127.0.0.1:8080/index.wtml", true);
     // store.setBackgroundImageByName("SDSS");
     store
       .gotoRADecZoom({

@@ -1,29 +1,40 @@
 <template>
   <section
-    :class="['as', { 'as--unlocked': !stack.locked }]"
+    :class="['as', { 'as--editing': !stack.locked }]"
     :aria-label="stack.name"
   >
-    <header class="tool-row">
-      <button
-        class="tool-icon"
-        :aria-expanded="open"
-        :disabled="stack.images.length < 2"
-        :aria-label="open ? 'Hide images' : 'Pick an image'"
-        :title="open ? 'Hide images' : 'Pick an image'"
-        @click="open = !open"
-      >
-        <v-icon
-          :icon="open ? 'mdi-chevron-down' : 'mdi-chevron-right'"
-          size="16"
-        />
-      </button>
+    <div class="as-row">
       <span
-        class="as-name"
+        class="as-name as-file"
         :title="stack.fileName"
       >
         {{ stack.name }}
       </span>
-      <span class="tool-muted">{{ stack.current + 1 }}/{{ stack.images.length }}</span>
+      <button
+        :class="['tool-lamp', 'tool-amber', { on: !stack.locked }]"
+        :aria-pressed="!stack.locked"
+        :title="stack.locked ? 'Edit this stack\'s image (locks the others)' : 'Editing. Click to lock'"
+        @click="align.setLocked(stack, !stack.locked)"
+      >
+        EDIT
+      </button>
+      <button
+        v-if="image"
+        :class="['tool-lamp', 'tool-blue', { on: align.isLinked(image) }]"
+        :aria-pressed="align.isLinked(image)"
+        :title="align.isLinked(image) ? 'Linked: moves with the other linked images. Click to unlink' : 'Link: linked images move together'"
+        @click="align.setLinked(image, !align.isLinked(image))"
+      >
+        LINK
+      </button>
+      <button
+        :class="['tool-lamp', 'tool-white', { on: stack.visible }]"
+        :aria-pressed="stack.visible"
+        :title="stack.visible ? 'Hide' : 'Show'"
+        @click="align.setVisible(stack, !stack.visible)"
+      >
+        SHOW
+      </button>
       <button
         class="tool-icon"
         aria-label="Draw above"
@@ -32,7 +43,7 @@
       >
         <v-icon
           icon="mdi-arrow-up"
-          size="16"
+          size="14"
         />
       </button>
       <button
@@ -43,77 +54,56 @@
       >
         <v-icon
           icon="mdi-arrow-down"
-          size="16"
+          size="14"
         />
       </button>
       <button
-        class="tool-icon"
-        :aria-label="stack.visible ? 'Hide' : 'Show'"
-        :title="stack.visible ? 'Hide' : 'Show'"
-        @click="align.setVisible(stack, !stack.visible)"
-      >
-        <v-icon
-          :icon="stack.visible ? 'mdi-eye-outline' : 'mdi-eye-off-outline'"
-          size="16"
-        />
-      </button>
-      <button
-        :class="['tool-icon', { 'as-on': !stack.locked }]"
-        :aria-pressed="!stack.locked"
-        aria-label="Adjust this stack"
-        :title="stack.locked ? 'Locked. Click to adjust this one (locks the others)' : 'Adjusting this one. Click to lock'"
-        @click="align.setLocked(stack, !stack.locked)"
-      >
-        <v-icon
-          :icon="stack.locked ? 'mdi-lock-outline' : 'mdi-lock-open-variant-outline'"
-          size="16"
-        />
-      </button>
-      <button
-        :class="['tool-icon', { 'as-close--confirm': confirming }]"
+        :class="['tool-icon', { 'as-confirm': confirming }]"
         :aria-label="confirming ? 'Click again to close, dropping its edits' : 'Close'"
         :title="confirming ? 'Click again to close, dropping its edits' : 'Close'"
         @click="close"
       >
         <v-icon
           icon="mdi-close"
-          size="16"
+          size="14"
         />
       </button>
-    </header>
+    </div>
 
     <div
       v-if="image"
-      class="tool-row as-current"
+      class="as-row"
     >
-      <img
-        v-if="image.thumbnail"
-        class="as-thumb"
-        :src="image.thumbnail"
-        alt=""
-      />
-      <span
-        class="as-name"
-        :title="image.name"
-      >
-        {{ image.name }}
-      </span>
-      <span
-        v-if="align.edited(image)"
-        class="as-dot"
-        title="Moved from where the file has it"
-      />
+      <!-- the image on the sky. a file with more than one: click to pick another -->
       <button
-        :class="['tool-icon', { 'as-on': align.isLinked(image) }]"
-        :aria-pressed="align.isLinked(image)"
-        :aria-label="`Link ${image.name}`"
-        :title="align.isLinked(image) ? 'Linked: moves with the other linked images. Click to unlink' : 'Link: linked images move together'"
-        @click="align.setLinked(image, !align.isLinked(image))"
+        class="as-current"
+        :disabled="stack.images.length < 2"
+        :aria-expanded="open"
+        :title="stack.images.length < 2 ? image.name : open ? 'Close the list' : 'Pick another image from this file'"
+        @click="open = !open"
       >
-        <v-icon
-          :icon="align.isLinked(image) ? 'mdi-link-variant' : 'mdi-link-variant-off'"
-          size="16"
+        <img
+          v-if="image.thumbnail"
+          class="as-thumb"
+          :src="image.thumbnail"
+          alt=""
         />
+        <span
+          v-else
+          class="as-thumb"
+        />
+        <span class="as-name">{{ image.name }}</span>
+        <span
+          v-if="align.edited(image)"
+          class="as-dot"
+          title="Moved from where the file has it"
+        />
+        <span
+          v-if="stack.images.length > 1"
+          class="tool-muted"
+        >
+          {{ stack.current + 1 }}/{{ stack.images.length }} {{ open ? "▴" : "▾" }}
+        </span>
       </button>
       <button
         class="tool-icon"
@@ -123,7 +113,7 @@
       >
         <v-icon
           icon="mdi-crosshairs-gps"
-          size="16"
+          size="14"
         />
       </button>
     </div>
@@ -170,18 +160,15 @@
             />
           </button>
           <button
-            :class="['tool-icon', { 'as-on': align.isLinked(entry) }]"
+            :class="['tool-lamp', 'tool-blue', { on: align.isLinked(entry) }]"
             :aria-pressed="align.isLinked(entry)"
             :aria-label="`Link ${entry.name}`"
-            :title="align.isLinked(entry) ? 'Linked: moves with the other linked images. Click to unlink' : 'Link: linked images move together'"
+            :title="align.isLinked(entry) ? 'Linked. Click to unlink' : 'Link: linked images move together'"
             @click="align.setLinked(entry, !align.isLinked(entry))"
           >
-            <v-icon
-              :icon="align.isLinked(entry) ? 'mdi-link-variant' : 'mdi-link-variant-off'"
-              size="16"
-            />
+            LINK
           </button>
-    </li>
+        </li>
       </ul>
       <p
         v-if="hidden"
@@ -191,13 +178,8 @@
       </p>
     </div>
 
-    <div class="tool-row as-footer">
-      <v-icon
-        class="tool-muted"
-        icon="mdi-circle-half-full"
-        size="14"
-        aria-hidden="true"
-      />
+    <div class="as-row">
+      <span class="tool-muted">Opacity</span>
       <input
         class="as-opacity"
         type="range"
@@ -207,8 +189,9 @@
         aria-label="Opacity"
         :value="stack.opacity"
         @input="align.setOpacity(stack, +($event.target as HTMLInputElement).value)"
+        @keydown.stop
       />
-      <span class="tool-muted as-opacity-value">{{ Math.round(stack.opacity * 100) }}%</span>
+      <span class="tool-muted as-percent">{{ Math.round(stack.opacity * 100) }}%</span>
       <button
         class="tool-btn"
         :disabled="!image || !align.edited(image)"
@@ -218,15 +201,11 @@
         Revert
       </button>
       <button
-        class="tool-btn"
+        :class="['tool-btn', 'tool-green', { on: edits > 0 }]"
         :title="`Download ${stack.fileName}, changing only the alignment of moved images`"
         @click="align.exportStack(stack)"
       >
-        <v-icon
-          icon="mdi-download"
-          size="14"
-        />
-        Export{{ edits ? ` (${edits})` : "" }}
+        Export{{ edits ? ` ${edits}` : "" }}
       </button>
     </div>
     <p
@@ -274,20 +253,51 @@ function close() {
   timer = window.setTimeout(() => (confirming.value = false), 3000);
 }
 </script>
+
 <style>
 .as {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 0.25rem 0.375rem 0.375rem;
-  border: 1px solid var(--tool-line);
-  border-radius: 5px;
+  padding: 0.375rem 0 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--tool-rule);
 }
 
-/* the one being adjusted */
-.as--unlocked {
-  border-color: var(--tool-accent);
-  box-shadow: inset 3px 0 0 var(--tool-accent);
+.as:last-of-type {
+  border-bottom: 0;
+}
+
+/* the stack being edited */
+.as--editing::before {
+  content: "";
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0;
+  width: 3px;
+  background: var(--tool-amber);
+}
+
+.as-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.as-current {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.125rem 0.25rem;
+  margin-left: -0.25rem;
+  border-radius: 3px;
+  color: var(--tool-text);
+  text-align: left;
+}
+
+.as-current:hover:not(:disabled) {
+  background: #262626;
 }
 
 .as-name {
@@ -298,43 +308,34 @@ function close() {
   white-space: nowrap;
 }
 
-header .as-name {
-  font-weight: 600;
+.as-file {
+  font-weight: 700;
 }
 
-.tool-icon.as-on {
-  color: var(--tool-accent);
-}
-
-.as-close--confirm {
-  background: #a33a3a;
+.as-confirm {
+  background: var(--tool-red);
   color: white;
-}
-
-.as-current {
-  padding-left: 0.25rem;
 }
 
 .as-thumb {
   flex: none;
-  width: 2.25rem;
-  height: 1.5rem;
-  border-radius: 3px;
-  background: var(--tool-field);
+  width: 2rem;
+  height: 1.25rem;
+  border: 1px solid var(--tool-off);
   object-fit: cover;
 }
 
 .as-dot {
   flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
   border-radius: 50%;
-  background: var(--tool-accent);
+  background: var(--tool-amber);
 }
 
 .as-picker {
-  border-top: 1px solid var(--tool-line);
   padding-top: 0.25rem;
+  border-top: 1px solid var(--tool-rule);
 }
 
 .as-filter {
@@ -354,42 +355,40 @@ header .as-name {
 .as-list > li {
   display: flex;
   align-items: center;
+  gap: 0.375rem;
+  padding-right: 0.25rem;
 }
 
 .as-choice {
-  flex: 1;
-  min-width: 0;
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
   padding: 0.125rem 0.25rem;
-  border-radius: 3px;
-  color: white;
+  color: var(--tool-text);
   text-align: left;
 }
 
 .as-choice:hover {
-  background: var(--tool-hover);
+  background: #262626;
 }
 
 .as-choice--current {
-  background: color-mix(in srgb, var(--tool-accent) 25%, transparent);
+  box-shadow: inset 3px 0 0 var(--tool-amber);
+  background: #1c1c1c;
 }
 
 .as-more {
   margin: 0.25rem 0 0;
 }
 
-.as-footer {
-  padding-left: 0.25rem;
-}
-
 .as-opacity {
   flex: 1;
 }
 
-.as-opacity-value {
-  width: 2.5rem;
+.as-percent {
+  width: 2.25rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

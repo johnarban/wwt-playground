@@ -5,178 +5,171 @@
     class="tool-panel"
     aria-label="Adjust image"
   >
-    <header class="tool-row ip-header">
-      <span class="tool-muted">Adjusting</span>
-      <span
-        class="ip-name"
-        :title="layer.get_imageSet().get_name()"
-      >
-        {{ layer.get_imageSet().get_name() }}
-      </span>
-      <span
-        v-if="linked.length"
-        class="ip-linked"
-      >
-        <v-icon
-          icon="mdi-link-variant"
-          size="14"
-        />
-        +{{ linked.length }}
-      </span>
-      <button
-        class="tool-icon"
-        aria-label="Go to image"
-        title="Go to image"
-        @click="emit('go-to')"
-      >
-        <v-icon
-          icon="mdi-crosshairs-gps"
-          size="16"
-        />
-      </button>
+    <header class="tool-head">
+      <span>Adjusting</span>
+      <span class="tool-head-aside">{{ context }}</span>
     </header>
+    <div class="tool-body">
+      <div class="ip-name">{{ name || layer.get_imageSet().get_name() }}</div>
+      <p
+        v-if="!positionable"
+        class="tool-warning"
+      >
+        An all-sky image (TOAST or Healpix) has no position to change.
+      </p>
+      <p
+        v-if="hidden"
+        class="tool-warning"
+      >
+        This image is hidden (SHOW is off), so a drag moves what you can't see.
+      </p>
 
-    <div
-      v-if="linked.length"
-      class="tool-row ip-moves-with"
-    >
-      <span>
-        <span class="tool-muted">Moves with: </span>
-        <template
-          v-for="(l, i) in linked"
-          :key="i"
-        >
-          {{ i ? ", " : "" }}{{ l.name }}<span
-            v-if="!l.shown"
-            class="tool-warning"
+      <div class="tool-grid">
+        <span class="tool-label">Click / drag</span>
+        <span>
+          <button
+            :class="['tool-btn', 'tool-amber', { on: dragMode }]"
+            :aria-pressed="dragMode"
+            :disabled="!positionable"
+            :title="dragMode ? 'Stop dragging (Esc)' : 'Drag the image on the sky'"
+            @click="dragMode = !dragMode"
           >
-            (not shown)</span
+            {{ dragMode ? "● Dragging on sky" : "Drag on sky" }}
+          </button>
+        </span>
+
+        <span class="tool-label">Pin</span>
+        <span>
+          <button
+            v-if="pin"
+            class="tool-btn tool-red on"
+            @click="pin = null"
           >
+            ● Remove pin
+          </button>
+          <button
+            v-else
+            :class="['tool-btn', 'tool-red', { on: dropping }]"
+            :aria-pressed="dropping"
+            :disabled="!positionable"
+            title="Then click the sky where the pin goes"
+            @click="dropping = !dropping"
+          >
+            Drop pin
+          </button>
+        </span>
+
+        <template v-if="dropping || dragMode">
+          <span />
+          <span class="tool-muted">{{ hint }}</span>
         </template>
-      </span>
-      <button
-        class="tool-btn"
-        @click="emit('unlink-all')"
+
+        <span class="tool-label">This drag</span>
+        <span
+          class="tool-mono"
+          title="This drag (or the slider changes since the last one)"
+        >
+          <span class="tool-muted">x</span> {{ offsetXArcmin.toFixed(2) }}′&ensp;<span class="tool-muted">y</span>
+          {{ offsetYArcmin.toFixed(2) }}′&ensp;<span class="tool-muted">rot</span> {{ angle.toFixed(2) }}°&ensp;<span
+            class="tool-muted"
+            >scale</span
+          >
+          ×{{ imagesetScale.toFixed(4) }}
+        </span>
+
+        <template v-if="linked.length">
+          <span class="tool-label">Moves with</span>
+          <span>
+            <template
+              v-for="(l, i) in linked"
+              :key="i"
+            >
+              {{ i ? ", " : "" }}<span class="ip-linked">{{ l.name }}</span
+              ><span
+                v-if="!l.shown"
+                class="tool-warning"
+              >
+                · not shown</span
+              >
+            </template>
+          </span>
+        </template>
+      </div>
+
+      <div class="tool-row">
+        <button
+          class="tool-btn"
+          :disabled="!moved"
+          title="Undo the last drag (and any slider changes since)"
+          @click="undo"
+        >
+          Undo drag
+        </button>
+        <button
+          :class="['tool-btn', 'tool-white', { on: flipped }]"
+          :aria-pressed="flipped"
+          :disabled="!isSkyImage"
+          :title="isSkyImage ? 'Mirror the image' : 'A tiled imageset can\'t be mirrored (WTML has no way to say so)'"
+          @click="flipped = !flipped"
+        >
+          Flip
+        </button>
+        <button
+          v-if="linked.length"
+          class="tool-btn"
+          @click="emit('unlink-all')"
+        >
+          Unlink all
+        </button>
+        <button
+          class="tool-btn"
+          title="Center the view on the image"
+          @click="emit('go-to')"
+        >
+          Go to
+        </button>
+      </div>
+
+      <details
+        v-if="positionable"
+        class="ip-fine"
       >
-        Unlink all
-      </button>
+        <summary>Fine adjust</summary>
+        <label
+          v-for="f in fields"
+          :key="f.label"
+          class="ip-field"
+        >
+          <span class="tool-muted">{{ f.label }}</span>
+          <input
+            :value="f.model.value"
+            type="range"
+            :min="f.min"
+            :max="f.max"
+            :step="f.step"
+            :aria-label="f.label"
+            @input="setField(f.model, $event)"
+            @keydown.stop
+          />
+          <input
+            :value="f.model.value"
+            type="number"
+            :step="f.step"
+            :aria-label="`${f.label} value`"
+            @input="setField(f.model, $event)"
+            @keydown.stop
+            @wheel="($event.target as HTMLInputElement).blur()"
+          />
+        </label>
+        <button
+          class="tool-btn"
+          title="Make the current position the new zero, so the sliders get their full range back"
+          @click="commit"
+        >
+          Set &amp; continue
+        </button>
+      </details>
     </div>
-
-    <button
-      class="tool-btn ip-drag-toggle"
-      :aria-pressed="dragMode"
-      :title="dragMode ? 'Stop dragging (Esc)' : 'Drag the image on the sky'"
-      @click="dragMode = !dragMode"
-    >
-      <v-icon
-        icon="mdi-cursor-move"
-        size="16"
-      />
-      {{ dragMode ? "Dragging on sky (Esc to stop)" : "Drag on sky" }}
-    </button>
-
-    <div class="tool-row">
-      <button
-        v-if="pin"
-        class="tool-btn"
-        @click="pin = null"
-      >
-        Remove pin
-      </button>
-      <button
-        v-else
-        class="tool-btn"
-        :aria-pressed="dropping"
-        title="Then click the sky where the pin goes"
-        @click="dropping = !dropping"
-      >
-        Drop pin
-      </button>
-    </div>
-    <p
-      v-if="dropping"
-      class="tool-muted ip-hint"
-    >
-      Click the sky to place the pin.
-    </p>
-    <p
-      v-else-if="dragMode"
-      class="tool-muted ip-hint"
-    >
-      {{ pin ? "A drag rotates + scales about the pin." : "A drag moves the image. Drop a pin (or shift-click) to rotate + scale about it." }}
-    </p>
-
-    <div class="tool-row ip-line">
-      <span
-        class="ip-readout"
-        title="This drag (or the slider changes since the last one)"
-      >
-        Δ {{ offsetXArcmin.toFixed(2) }}′, {{ offsetYArcmin.toFixed(2) }}′ · {{ angle.toFixed(2) }}° · ×{{
-          imagesetScale.toFixed(4)
-        }}
-      </span>
-      <button
-        class="tool-btn"
-        title="Undo the last drag (and any slider changes since)"
-        @click="undo"
-      >
-        <v-icon
-          icon="mdi-undo"
-          size="14"
-        />
-        Undo
-      </button>
-      <button
-        class="tool-btn"
-        :aria-pressed="flipped"
-        :disabled="!isSkyImage"
-        :title="isSkyImage ? 'Mirror the image' : 'A tiled imageset can\'t be mirrored (WTML has no way to say so)'"
-        @click="flipped = !flipped"
-      >
-        <v-icon
-          icon="mdi-flip-horizontal"
-          size="14"
-        />
-        Flip
-      </button>
-    </div>
-
-    <details class="ip-fine">
-      <summary class="tool-muted">Fine adjust</summary>
-      <label
-        v-for="f in fields"
-        :key="f.label"
-        class="ip-field"
-      >
-        <span class="tool-muted">{{ f.label }}</span>
-        <input
-          :value="f.model.value"
-          type="range"
-          :min="f.min"
-          :max="f.max"
-          :step="f.step"
-          :aria-label="f.label"
-          @input="setField(f.model, $event)"
-          @keydown.stop
-        />
-        <input
-          :value="f.model.value"
-          type="number"
-          :step="f.step"
-          :aria-label="`${f.label} value`"
-          @input="setField(f.model, $event)"
-          @keydown.stop
-          @wheel="($event.target as HTMLInputElement).blur()"
-        />
-      </label>
-      <button
-        class="tool-btn"
-        title="Make the current position the new zero, so the sliders get their full range back"
-        @click="commit"
-      >
-        Set &amp; continue
-      </button>
-    </details>
 
     <Teleport
       defer
@@ -198,10 +191,17 @@ import { engineStore } from "@wwtelescope/engine-pinia";
 import { D2R, R2D } from "@wwtelescope/astro";
 import { ProjectionType } from "@wwtelescope/engine-types";
 import { useImageSetManipulation } from "@/imageset_manipulation";
+import { isPositionable } from "@/composables/useAlignStacks";
 
 const props = withDefaults(
-  defineProps<{ layer: ImageSetLayer | null; linked?: { name: string; shown: boolean }[] }>(),
-  { linked: () => [] },
+  defineProps<{
+    layer: ImageSetLayer | null;
+    name?: string;
+    context?: string;
+    hidden?: boolean;
+    linked?: { name: string; shown: boolean }[];
+  }>(),
+  { name: "", context: "", hidden: false, linked: () => [] },
 );
 const emit = defineEmits<{ change: []; "go-to": []; "unlink-all": [] }>();
 const layer = toRef(props, "layer");
@@ -218,6 +218,12 @@ const {
 } = useImageSetManipulation(layer, true);
 watch([angle, offsetX, offsetY, imagesetScale, flipped], () => emit("change"));
 
+const positionable = computed(() => !!layer.value && isPositionable(layer.value.get_imageSet()));
+// something to undo
+const moved = computed(
+  () => offsetX.value !== 0 || offsetY.value !== 0 || angle.value !== 0 || imagesetScale.value !== 1,
+);
+
 const isSkyImage = computed(() => layer.value?.get_imageSet().get_projection() === ProjectionType.skyImage);
 
 // drag the image on the sky. no pinned point: a drag moves it.
@@ -227,6 +233,11 @@ const dragMode = ref(false);
 const pin = ref<SkyPoint | null>(null);
 // Drop pin was clicked: the next click on the sky places the pin
 const dropping = ref(false);
+
+const hint = computed(() => {
+  if (dropping.value) return "Click the sky to place the pin.";
+  return pin.value ? "A drag rotates + scales about the pin." : "A drag moves the image. Shift-click also drops a pin.";
+});
 let dragStart: SkyPoint | null = null;
 
 watch(layer, () => {
@@ -395,65 +406,23 @@ const fields = [
 
 </script>
 <style>
-#imageset-positioner {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  border-color: var(--tool-accent);
-}
-
-.ip-header {
-  min-width: 0;
-}
-
 .ip-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 .ip-linked {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.125rem;
-  color: var(--tool-accent);
+  color: var(--tool-blue);
 }
 
-.ip-moves-with {
-  justify-content: space-between;
-}
-
-.ip-drag-toggle {
-  justify-content: flex-start;
-  padding: 0.375rem 0.625rem;
-  font-size: 0.875rem;
-}
-
-.ip-line {
-  flex-wrap: wrap;
-}
-
-.ip-hint {
-  margin: 0;
-}
-
-.ip-readout {
-  flex: 1;
-  font-family: "Noto Sans Mono", monospace;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.ip-fine > summary {
-  cursor: pointer;
+.ip-fine {
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--tool-rule);
 }
 
 .ip-field {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) 5.5rem;
+  grid-template-columns: 6rem minmax(0, 1fr) 5.5rem;
   align-items: center;
   gap: 0.375rem;
   margin: 0.25rem 0;
@@ -469,13 +438,13 @@ const fields = [
   width: 14px;
   height: 14px;
   margin: -7px 0 0 -7px;
-  border: 2px solid var(--tool-warn);
+  border: 2px solid var(--tool-amber);
   border-radius: 50%;
   pointer-events: none;
 }
 
 .ip-marker--pin {
-  background-color: #ff5252;
+  background-color: var(--tool-red);
   border-color: white;
 }
 

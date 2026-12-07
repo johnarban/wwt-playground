@@ -10,7 +10,9 @@
     @dragleave="dragDepth--"
     @drop.prevent="onDrop"
   >
-    <header class="tool-row">
+    <header class="tool-head stacks-head">
+      <span>Stacks</span>
+      <span class="tool-head-aside">{{ align.stacks.value.length }} loaded</span>
       <button
         class="tool-icon"
         :aria-expanded="open"
@@ -18,96 +20,91 @@
         @click="open = !open"
       >
         <v-icon
-          :icon="open ? 'mdi-chevron-down' : 'mdi-chevron-right'"
-          size="16"
-        />
-      </button>
-      <span class="stacks-title">Stacks</span>
-      <span class="tool-muted">{{ align.stacks.value.length || "" }}</span>
-      <label
-        class="tool-btn stacks-add"
-        title="Load WTML files, each into its own stack (or drop them on this panel)"
-      >
-        <v-icon
-          icon="mdi-plus"
+          :icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
           size="14"
         />
-        Add WTML
-        <input
-          class="stacks-file"
-          type="file"
-          accept=".wtml,.xml"
-          multiple
-          @change="addFromFile"
-        />
-      </label>
+      </button>
     </header>
 
-    <div
-      v-show="open"
-      class="stacks-body"
-    >
-      <div class="tool-row">
-        <input
-          v-model="url"
-          class="stacks-url"
-          type="text"
-          aria-label="WTML URL"
-          placeholder="or a WTML URL"
-          @keydown.enter="addFromUrl"
-          @keydown.stop
-        />
-        <button
-          class="tool-btn"
-          :disabled="!url.trim()"
-          @click="addFromUrl"
-        >
-          Load
-        </button>
-      </div>
-      <label class="tool-row">
-        <span class="tool-muted">Background</span>
-        <select
-          v-model="background"
-          class="stacks-background"
-          @change="setBackground"
-        >
-          <option value="">(unchanged)</option>
-          <option
-            v-for="b in skyBackgroundImagesets"
-            :key="b.imagesetName"
-            :value="b.imagesetName"
+    <div v-show="open">
+      <div class="tool-body">
+        <div class="tool-row stacks-load">
+          <label
+            class="tool-btn stacks-add"
+            title="WTML files, or a JPEG / PNG to place on the sky. Each becomes a stack (or drop them on this panel)"
           >
-            {{ b.displayName }}
-          </option>
-        </select>
-      </label>
-
-      <p
-        v-if="align.error.value"
-        class="tool-warning"
-        role="alert"
+            + Add WTML / image
+            <input
+              class="stacks-file"
+              type="file"
+              accept=".wtml,.xml,image/png,image/jpeg"
+              multiple
+              @change="addFromFile"
+            />
+          </label>
+          <input
+            v-model="url"
+            class="stacks-url"
+            type="text"
+            aria-label="WTML URL"
+            placeholder="or a WTML URL"
+            @keydown.enter="addFromUrl"
+            @keydown.stop
+          />
+          <button
+            class="tool-btn"
+            :disabled="!url.trim()"
+            @click="addFromUrl"
+          >
+            Load
+          </button>
+        </div>
+        <label class="tool-grid">
+          <span class="tool-label">Background</span>
+          <select
+            :value="background"
+            @change="setBackground"
+          >
+            <option
+              v-for="b in backgrounds"
+              :key="b.name"
+              :value="b.name"
+            >
+              {{ b.label }}
+            </option>
+          </select>
+        </label>
+        <p
+          v-if="align.error.value"
+          class="tool-warning"
+          role="alert"
+        >
+          {{ align.error.value }}
+        </p>
+        <p
+          v-if="!align.stacks.value.length"
+          class="tool-muted stacks-empty"
+        >
+          Drop WTML files or a JPEG / PNG here. Each becomes a stack; EDIT one to adjust it.
+        </p>
+      </div>
+      <div
+        v-if="align.stacks.value.length"
+        class="stacks-list"
       >
-        {{ align.error.value }}
-      </p>
-      <p
-        v-if="!align.stacks.value.length"
-        class="tool-muted stacks-empty"
-      >
-        Drop .wtml files here. Each becomes a stack; unlock one to adjust it.
-      </p>
-      <AlignStack
-        v-for="stack in align.stacks.value"
-        :key="stack.id"
-        :stack="stack"
-        :align="align"
-      />
+        <AlignStack
+          v-for="stack in align.stacks.value"
+          :key="stack.id"
+          :stack="stack"
+          :align="align"
+        />
+      </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { skyBackgroundImagesets } from "@cosmicds/vue-toolkit";
 import AlignStack from "./AlignStack.vue";
@@ -116,14 +113,22 @@ import type { useAlignStacks } from "@/composables/useAlignStacks";
 const props = defineProps<{ align: ReturnType<typeof useAlignStacks> }>();
 
 const store = engineStore();
-const background = ref("");
 const url = ref("");
 const open = ref(true);
 // dragenter/leave fire for every child, so count them
 const dragDepth = ref(0);
 
-function setBackground() {
-  if (background.value) store.setBackgroundImageByName(background.value);
+// the background on the sky now, which may not be one of the list's
+const background = computed(() => store.backgroundImageset?.get_name() ?? "");
+const backgrounds = computed(() => {
+  const list = skyBackgroundImagesets.map((b) => ({ name: b.imagesetName, label: b.displayName }));
+  return list.some((b) => b.name === background.value) || !background.value
+    ? list
+    : [{ name: background.value, label: background.value }, ...list];
+});
+
+function setBackground(e: Event) {
+  store.setBackgroundImageByName((e.target as HTMLSelectElement).value);
 }
 
 function addFromUrl() {
@@ -133,7 +138,11 @@ function addFromUrl() {
 }
 
 function addFiles(files: FileList | null | undefined) {
-  Array.from(files ?? []).forEach((file) => props.align.loadFile(file));
+  for (const file of Array.from(files ?? [])) {
+    if (/\.(wtml|xml)$/i.test(file.name)) props.align.loadFile(file);
+    else if (/^image\/(png|jpeg)$/.test(file.type)) props.align.loadImage(file);
+    else props.align.setError(`${file.name}: only WTML files and JPEG or PNG images can be added`);
+  }
 }
 
 function addFromFile(e: Event) {
@@ -147,25 +156,27 @@ function onDrop(e: DragEvent) {
   addFiles(e.dataTransfer?.files);
 }
 </script>
+
 <style>
 #align-stacks {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
+  --mark: var(--tool-blue);
 }
 
 #align-stacks.stacks--over {
-  outline: 2px dashed var(--tool-accent);
+  outline: 2px dashed var(--tool-blue);
   outline-offset: -2px;
 }
 
-.stacks-title {
-  font-weight: 600;
+.stacks-head {
+  padding-right: 0.25rem;
+}
+
+.stacks-load {
+  flex-wrap: nowrap;
 }
 
 .stacks-add {
   position: relative;
-  margin-left: auto;
   cursor: pointer;
 }
 
@@ -182,22 +193,19 @@ function onDrop(e: DragEvent) {
   clip-path: inset(50%);
 }
 
-.stacks-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.stacks-url,
-.stacks-background {
+.stacks-url {
   flex: 1;
 }
 
 .stacks-empty {
   margin: 0;
   padding: 0.75rem;
-  border: 1px dashed var(--tool-line);
-  border-radius: 5px;
+  border: 1px dashed var(--tool-off);
   text-align: center;
+}
+
+.stacks-list {
+  padding: 0 0.625rem 0.25rem 0.25rem;
+  border-top: 1px solid var(--tool-rule);
 }
 </style>
