@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- extra background imagesets, copied from WWT's surveys and HiPS catalogs (catalog.aspx?W=surveys, ?W=hips).
+     XMM EPIC RGB's Url is updated: the catalog's skies.esac.esa.int copy is gone (CDS MocServer, ESDC/P/XMM/EPIC-RGB) -->
+<Folder Name="Backgrounds" Group="Explorer" Searchable="True" Type="Sky">
+  <ImageSet
+      AltUrl="http://www.worldwidetelescope.org/wwtweb/tiles.aspx?q={1},{2},{3},RASS3bb_0.2_50_7"
+      BandPass="XRay"
+      BaseDegreesPerTile="180"
+      BaseTileLevel="0"
+      BottomsUp="False"
+      CenterX="0"
+      CenterY="0"
+      DataSetType="Sky"
+      ElevationModel="False"
+      FileType=".png"
+      Generic="False"
+      Name="ROSAT Broad Band Count Map (X-Ray)"
+      Projection="Toast"
+      QuadTreeMap="0123"
+      Rotation="0"
+      Sparse="False"
+      StockSet="False"
+      TileLevels="7"
+      Url="http://r{S:3}.ortho.tiles.virtualearth.net/tiles/wts0000001133{Q}?g=182"
+      WidthFactor="2"
+      Xcxstatus="queue:wwtcore"
+    >
+      <Credits>We have made use of the ROSAT Data Archive of the Max-Planck-Institut fur extraterrestrische Physik (MPE) at Garching, Germany. TOAST-formatted data was obtained from NASA's SkyView Virtual Telescope (RASS3bb, Min=0.2, Max=50).</Credits>
+      <CreditsUrl>http://www.xray.mpe.mpg.de/cgi-bin/rosat/rosat-survey</CreditsUrl>
+      <ThumbnailUrl>http://www.worldwidetelescope.org/wwtweb/thumbnail.aspx?name=rosat</ThumbnailUrl>
+    </ImageSet>
+  <ImageSet BandPass="XRay" BaseDegreesPerTile="180.0" BaseTileLevel="0" BottomsUp="False" CenterX="0.0" CenterY="0.0" DataSetType="Sky" ElevationModel="False" FileType="png" Generic="False" MeanRadius="1.0" MSRCommunityId="0" MSRComponentId="0" Name="CXC HiPS (Chandra)" OffsetX="0.0" OffsetY="0.0" Permission="0" Projection="Healpix" QuadTreeMap="0123" ReferenceFrame="Sky" Rotation="0.0" Sparse="True" StockSet="False" TileLevels="11" Url="https://cdaftp.cfa.harvard.edu/cxc-hips/Norder{0}/Dir{1}/Npix{2}" WidthFactor="1">
+        <Description>HiPS List ID: cxc.harvard.edu/P/cda/hips/allsky/rgb</Description>
+        <ThumbnailUrl>https://cdaftp.cfa.harvard.edu/cxc-hips/preview.jpg</ThumbnailUrl>
+      </ImageSet>
+  <ImageSet BandPass="XRay" BaseDegreesPerTile="180.0" BaseTileLevel="0" BottomsUp="False" CenterX="0.0" CenterY="0.0" DataSetType="Sky" ElevationModel="False" FileType="jpeg" Generic="False" MeanRadius="1.0" MSRCommunityId="0" MSRComponentId="0" Name="XMM-Newton EPIC camera RGB composition" OffsetX="0.0" OffsetY="0.0" Permission="0" Projection="Healpix" QuadTreeMap="0123" ReferenceFrame="Sky" Rotation="0.0" Sparse="True" StockSet="False" TileLevels="7" Url="https://esdchips.esac.esa.int/XMM-Newton/EPIC-RGB/Norder{0}/Dir{1}/Npix{2}" WidthFactor="1">
+        <Credits>ESA/NXSA</Credits>
+        <CreditsUrl>http://xmm.esac.esa.int/</CreditsUrl>
+        <Description>HiPS List ID: ESAVO/P/XMM/EPIC-RGB</Description>
+        <ThumbnailUrl>https://esdchips.esac.esa.int/XMM-Newton/EPIC-RGB/preview.jpg</ThumbnailUrl>
+      </ImageSet>
+</Folder>
