@@ -12,7 +12,7 @@
       @dragleave="isOverDropZone = false"
       @drop.prevent="onDrop"
     >
-      Drop a JPEG, PNG or WTML to edit here, or click to upload.
+      Drop a JPEG, PNG or WTML here, or click to upload.
       <input
         id="file-input"
         class="visually-hidden"
@@ -64,7 +64,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   "imageset-loaded": [layer: ImageSetLayer];
-  "wtml-loaded": [url: string];
+  "wtml-loaded": [file: File];
 }>();
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png"];
@@ -111,8 +111,7 @@ function onImageLoad(image: HTMLImageElement, name: string) {
 
 function loadFiles(newFiles: File[]) {
   const wtml = newFiles.find((file) => /\.wtml$/i.test(file.name));
-  // a WTML replaces what is being edited. its blob: URL stays alive, since the engine may re-read it
-  if (wtml) emit("wtml-loaded", URL.createObjectURL(wtml));
+  if (wtml) emit("wtml-loaded", wtml);
   const images = newFiles.filter((file) => ACCEPTED_TYPES.includes(file.type));
   errorMessage.value =
     images.length + (wtml ? 1 : 0) < newFiles.length ? "Only JPEG and PNG images, or a WTML, can be used." : "";

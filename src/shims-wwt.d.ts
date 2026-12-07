@@ -39,6 +39,7 @@ declare module "@wwtelescope/engine" {
 
   // in the engine since 7.36, but only typed on the ScriptInterface and the pinia store
   interface WWTControl {
+    getImageSetByUrl(url: string): Imageset | null;
     addFrameCallback(callback: FrameCallback): void;
     removeFrameCallback(callback: FrameCallback): void;
   }

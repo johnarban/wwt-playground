@@ -1,9 +1,9 @@
 <template>
   <details
-    id="comparison-layers"
+    id="align-stacks"
     open
   >
-    <summary>Comparison</summary>
+    <summary>Stacks</summary>
 
     <label class="cl-row">
       Background
@@ -29,13 +29,14 @@
         aria-label="WTML URL"
         placeholder="WTML URL"
         @keydown.enter="addFromUrl"
+        @keydown.stop
       />
       <button
         class="cl-button"
         :disabled="!url.trim()"
         @click="addFromUrl"
       >
-        Load/add comparison
+        Load/add WTML
       </button>
     </div>
     <!-- dropping is a pointer-only extra. the file input inside is the keyboard path -->
@@ -58,34 +59,19 @@
       />
     </label>
 
-    <details
-      v-for="entry in entries"
-      :key="entry.id"
-      class="cl-entry"
-      open
+    <p
+      v-if="align.error.value"
+      class="wtml-warning"
+      role="alert"
     >
-      <summary>
-        <span class="cl-name">{{ entry.name }}</span>
-        <button
-          class="cl-close"
-          :aria-label="`remove ${entry.name}`"
-          @click.prevent="remove(entry)"
-        >
-          ×
-        </button>
-      </summary>
-      <label class="cl-row">
-        Opacity {{ entry.opacity.toFixed(2) }}
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          :value="entry.opacity"
-          @input="setOpacity(entry, +($event.target as HTMLInputElement).value)"
-        />
-      </label>
-    </details>
+      {{ align.error.value }}
+    </p>
+    <AlignStack
+      v-for="stack in align.stacks.value"
+      :key="stack.id"
+      :stack="stack"
+      :align="align"
+    />
   </details>
 </template>
 
@@ -93,50 +79,28 @@
 import { ref } from "vue";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { skyBackgroundImagesets } from "@cosmicds/vue-toolkit";
-import { type ImageSetLayer } from "@wwtelescope/engine";
-import { useWtml } from "@/composables/useWtmlLoader";
+import AlignStack from "./AlignStack.vue";
+import type { useAlignStacks } from "@/composables/useAlignStacks";
 
-interface Entry {
-  id: string;
-  name: string;
-  opacity: number;
-  layer: ImageSetLayer;
-}
+const props = defineProps<{ align: ReturnType<typeof useAlignStacks> }>();
 
 const store = engineStore();
 const background = ref("");
 const url = ref("");
-const entries = ref<Entry[]>([]);
 const isOver = ref(false);
 
 function setBackground() {
   if (background.value) store.setBackgroundImageByName(background.value);
 }
 
-function load(wtmlUrl: string) {
-  useWtml(wtmlUrl, {
-    goTo: false,
-    onNewLayer: (layer) => {
-      const opacity = 0.5;
-      layer.set_opacity(opacity);
-      entries.value.push({
-        id: `${layer.id}`,
-        name: layer.get_name() || layer.get_imageSet().get_name(),
-        opacity,
-        layer,
-      });
-    },
-  });
-}
-
 function addFromUrl() {
   if (!url.value.trim()) return;
-  load(url.value.trim());
+  props.align.loadUrl(url.value.trim());
   url.value = "";
 }
 
 function addFiles(files: FileList | null | undefined) {
-  Array.from(files ?? []).forEach((file) => load(URL.createObjectURL(file)));
+  Array.from(files ?? []).forEach((file) => props.align.loadFile(file));
 }
 
 function addFromFile(e: Event) {
@@ -149,34 +113,24 @@ function onDrop(e: DragEvent) {
   isOver.value = false;
   addFiles(e.dataTransfer?.files);
 }
-
-function setOpacity(entry: Entry, opacity: number) {
-  entry.opacity = opacity;
-  entry.layer.set_opacity(opacity);
-}
-
-function remove(entry: Entry) {
-  store.deleteLayer(entry.layer.id);
-  entries.value = entries.value.filter((e) => e !== entry);
-}
 </script>
 
 <style>
-#comparison-layers {
+#align-stacks {
   width: min(500px, 45vw);
   padding: 0.5rem;
   background-color: rgba(0, 0, 0, 0.5);
   pointer-events: auto;
 }
 
-#comparison-layers .cl-row {
+#align-stacks .cl-row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   margin: 0.5rem 0;
 }
 
-#comparison-layers input[type="text"] {
+#align-stacks input[type="text"] {
   flex: 1;
   min-width: 0;
   padding: 0.25rem 0.5rem;
@@ -185,16 +139,12 @@ function remove(entry: Entry) {
   border-radius: 4px;
 }
 
-#comparison-layers select {
+#align-stacks select {
   flex: 1;
   color: white;
   background-color: black;
   border: 1px solid white;
   border-radius: 4px;
-}
-
-#comparison-layers input[type="range"] {
-  flex: 1;
 }
 
 .cl-drop {
@@ -224,8 +174,8 @@ function remove(entry: Entry) {
   background-color: rgba(255, 255, 255, 0.25);
 }
 
-.cl-button,
-.cl-close {
+.cl-button {
+  padding: 0.25rem 0.75rem;
   color: white;
   background-color: black;
   border: 1px solid white;
@@ -233,18 +183,7 @@ function remove(entry: Entry) {
   cursor: pointer;
 }
 
-.cl-button {
-  padding: 0.25rem 0.75rem;
-}
-
-.cl-entry > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.cl-close {
-  padding: 0 0.5rem;
-  line-height: 1.4;
+#align-stacks .align-stack {
+  margin-top: 0.5rem;
 }
 </style>

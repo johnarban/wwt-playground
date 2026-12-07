@@ -40,26 +40,17 @@
             >
             </icon-button>
             <drop-target
-              @imageset-loaded="
-                (layer) => {
-                  wtmlToEdit = null;
-                  imagesetToEdit = layer;
-                }
-              "
-              @wtml-loaded="
-                (url) => {
-                  imagesetToEdit = null;
-                  wtmlToEdit = url;
-                }
-              "
+              @imageset-loaded="align.addLayer"
+              @wtml-loaded="align.loadFile"
             />
           </div>
           <div id="center-buttons"></div>
           <div id="right-buttons">
-            <ComparisonLayers />
+            <AlignStacks :align="align" />
             <ImagesetPositioner
-              :wtml-url="wtmlToEdit"
-              :imageset="imagesetToEdit"
+              :layer="align.activeLayer.value"
+              @change="align.touch"
+              @go-to="align.goToActive"
             />
           </div>
         </div>
@@ -153,9 +144,10 @@ import TabbedSheet from "./components/TabbedSheet.vue";
 import TabPage from "./components/TabPage.vue";
 import UserGuide from "./components/UserGuide.vue";
 import ImagesetPositioner from "./components/ImagesetPositioner.vue";
-import ComparisonLayers from "./components/ComparisonLayers.vue";
+import AlignStacks from "./components/AlignStacks.vue";
 import DropTarget from "./components/DropImageToImageset.vue";
 import SimbadResolver from "./components/SimbadResolver.vue";
+import { useAlignStacks } from "./composables/useAlignStacks";
 import { watchWwtContainerSize } from "./utils/wwtContainerSize.ts";
 // watchWwtContainerSize('.wwtelescope-component', '#main-content');
 
@@ -210,8 +202,7 @@ const accentColor = ref("#306C9F");
 const accentColor2 = ref("#FC9954");
 const buttonColor = ref("#ffffff");
 
-const imagesetToEdit = shallowRef<ImageSetLayer | null>(null);
-const wtmlToEdit = ref<string | null>("http://127.0.0.1:8080/index.wtml");
+const align = useAlignStacks();
 
 onMounted(() => {
   // Boilerplate to disable WWT and let the WebGlTest warning show if WebGL2 is not supported.
@@ -225,6 +216,7 @@ onMounted(() => {
 
   store.waitForReady().then(async () => {
     skyBackgroundImagesets.forEach((iset) => backgroundImagesets.push(iset));
+    align.loadUrl("http://127.0.0.1:8080/index.wtml");
     // store.setBackgroundImageByName("SDSS");
     store
       .gotoRADecZoom({
@@ -365,6 +357,9 @@ and remember, position:absolute is still a positioned parent, so children can be
 
 #top-content {
   width: 100%; // 100% of the overlay less the padding
+  // takes the height the bottom row leaves, so #right-buttons can scroll within it
+  flex: 1 1 auto;
+  min-height: 0;
   pointer-events: none;
   display: flex;
   justify-content: space-between; // keeps left, center, and right buttons spread
@@ -390,6 +385,10 @@ and remember, position:absolute is still a positioned parent, so children can be
   gap: 10px;
   align-items: flex-end;
   height: auto;
+  // the stacks and the positioner scroll together, instead of running off the screen
+  max-height: 100%;
+  overflow-y: auto;
+  pointer-events: auto;
 }
 
 // override the styles from the @cosmicds/vue-toolkit for the icon-button wrapper

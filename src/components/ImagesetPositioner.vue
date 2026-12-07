@@ -1,10 +1,10 @@
 <template>
   <div
-    v-if="prop.wtmlUrl || prop.imageset"
+    v-if="layer"
     id="imageset-positioner-container"
   >
     <fieldset id="imageset-positioner">
-      <legend>Imageset Position</legend>
+      <legend>{{ layer.get_imageSet().get_name() }}</legend>
       <div>
         X Offset (arcmin) {{ offsetXArcmin.toFixed(2) }}'
         <v-slider
@@ -49,19 +49,14 @@
           hide-details
         />
       </div>
-      <div>
-        Opacity
-        <v-slider
-          v-model="opacity"
-          aria-label="Opacity"
-          :min="0.0"
-          :max="1"
-          :step="0.001"
-          hide-details
-        />
-      </div>
       <!-- reset button -->
       <div class="ip-actions">
+        <button
+          class="ip--reset-button"
+          @click="emit('go-to')"
+        >
+          Go to
+        </button>
         <button
           class="ip--reset-button"
           @click="
@@ -88,20 +83,8 @@
         >
           Flip
         </button>
-        <button
-          class="ip--reset-button wtml-export__button"
-          @click="copyWtml"
-        >
-          {{ copyButtonLabel }}
-        </button>
-        <button
-          class="ip--reset-button wtml-export__button"
-          @click="downloadWtml"
-        >
-          Download WTML
-        </button>
       </div>
-      <!-- drag the image on the sky. with a locked point, a drag rotates + scales about it -->
+      <!-- drag the image on the sky. with a pinned point, a drag rotates + scales about it -->
       <div class="ip-actions">
         <label>
           <input
@@ -115,14 +98,14 @@
           :disabled="!pin && !lastDrop"
           @click="pin = pin ? null : lastDrop"
         >
-          {{ pin ? "Unlock point" : "Lock point" }}
+          {{ pin ? "Unpin point" : "Pin point" }}
         </button>
       </div>
       <p
         v-if="dragMode"
         class="ip-hint"
       >
-        Drag to move. Lock a point (the last drop, or shift-click one) and a drag rotates + scales about it.
+        Drag to move. Pin a point (the last drop, or shift-click one) and a drag rotates + scales about it.
       </p>
       <Teleport
         defer
@@ -140,13 +123,6 @@
         />
       </Teleport>
       <p
-        v-if="sessionOnlyUrl"
-        class="wtml-warning"
-      >
-        This image only exists in this browser tab (a blob: URL). Host the image and replace the ImageSet Url in the
-        exported WTML before using it anywhere else.
-      </p>
-      <p
         v-if="flipped && !isSkyImage"
         class="wtml-warning"
       >
@@ -154,92 +130,21 @@
         flipped.
       </p>
     </fieldset>
-    <div class="updated-values-display">
-      <!-- show the updated WTML values -->
-      <!-- TODO - we want to show and allow a copy download of the WTML -->
-      <p>Updated WTML Values:</p>
-      <ul v-if="originalLayerSettings">
-        <li>Center X: {{ originalLayerSettings.centerX + offsetX }}</li>
-        <li>Center Y: {{ originalLayerSettings.centerY + offsetY }}</li>
-        <li>Rotation: {{ originalLayerSettings.rotation + angle }}</li>
-        <li>Scale: {{ originalLayerSettings.baseDegreesPerTile * imagesetScale }}</li>
-      </ul>
-      <div
-        v-if="layer"
-        class="wtml-export"
-      >
-        <textarea
-          v-if="wtmlText"
-          readonly
-          aria-label="WTML"
-          class="wtml-export__text"
-          :value="wtmlText"
-        />
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, shallowRef } from "vue";
+import { ref, computed, watch, toRef } from "vue";
 import { type ImageSetLayer } from "@wwtelescope/engine";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { D2R, R2D } from "@wwtelescope/astro";
 import { ProjectionType } from "@wwtelescope/engine-types";
-import { useWtml } from "@/composables/useWtmlLoader";
 import { useImageSetManipulation } from "@/imageset_manipulation";
-import { imagesetToWtml, isSessionOnlyUrl } from "@/wtml";
 
-// either a wtml url or an already loaded layer
-const prop = defineProps<{
-  wtmlUrl?: string | null;
-  imageset?: ImageSetLayer | null;
-}>();
-
-const layer = shallowRef<ImageSetLayer | null>(null);
-// the layer we loaded from wtmlUrl, so it can be removed when the url changes
-let wtmlLayer: ImageSetLayer | null = null;
-
+const props = defineProps<{ layer: ImageSetLayer | null }>();
+const emit = defineEmits<{ change: []; "go-to": [] }>();
+const layer = toRef(props, "layer");
 const store = engineStore();
-
-function onFirstLayerLoad(newLayer: ImageSetLayer) {
-  layer.value = newLayer;
-  layer.value.set_opacity(opacity.value);
-  const iset = newLayer.get_imageSet();
-  store.gotoRADecZoom({
-    raRad: (iset.get_centerX() * Math.PI) / 180,
-    decRad: (iset.get_centerY() * Math.PI) / 180,
-    zoomDeg: store.zoomDeg,
-    instant: true,
-  });
-}
-
-function loadWtml(url: string) {
-  if (wtmlLayer) {
-    store.deleteLayer(wtmlLayer.id);
-    wtmlLayer = null;
-  }
-  useWtml(url, {
-    onNewLayer: (newLayer) => {
-      wtmlLayer = newLayer;
-      onFirstLayerLoad(newLayer);
-    },
-    goTo: false,
-  });
-}
-
-const opacity = ref(0.8);
-watch(opacity, (newOpacity) => {
-  if (layer.value) {
-    layer.value.set_opacity(newOpacity);
-  }
-});
-
-if (prop.wtmlUrl) {
-  loadWtml(prop.wtmlUrl);
-} else if (prop.imageset) {
-  onFirstLayerLoad(prop.imageset);
-}
 
 const {
   angle,
@@ -250,11 +155,12 @@ const {
   commit,
   flipped,
 } = useImageSetManipulation(layer, true);
+watch([angle, offsetX, offsetY, imagesetScale, flipped], () => emit("change"));
 
 const isSkyImage = computed(() => layer.value?.get_imageSet().get_projection() === ProjectionType.skyImage);
 
-// drag the image on the sky. no locked point: a drag moves it.
-// a locked point stays put: a drag rotates + scales the image about it
+// drag the image on the sky. no pinned point: a drag moves it.
+// a pinned point stays put: a drag rotates + scales the image about it
 interface SkyPoint { ra: number; dec: number }
 const dragMode = ref(false);
 const pin = ref<SkyPoint | null>(null);
@@ -264,6 +170,7 @@ let dragStart: SkyPoint | null = null;
 watch(layer, () => {
   pin.value = null;
   lastDrop.value = null;
+  if (!layer.value) dragMode.value = false;
 });
 
 const wrap = (deg: number) => ((deg + 540) % 360) - 180;
@@ -365,81 +272,11 @@ const offsetYArcmin = computed({
   },
 });
 
-const sessionOnlyUrl = computed(() => (layer.value ? isSessionOnlyUrl(layer.value.get_imageSet().get_url()) : false));
-
-const copyButtonLabel = ref("Copy WTML");
-const wtmlText = ref("");
-
-function generateWtml() {
-  const imageset = layer.value?.get_imageSet();
-  wtmlText.value = imageset ? imagesetToWtml(imageset) : "";
-  return wtmlText.value;
-}
-
-async function copyWtml() {
-  const text = generateWtml();
-  if (!text) {
-    return;
-  }
-
-  await navigator.clipboard.writeText(text);
-  copyButtonLabel.value = "Copied";
-
-  window.setTimeout(() => {
-    copyButtonLabel.value = "Copy WTML";
-  }, 1500);
-}
-
-function downloadWtml() {
-  const text = generateWtml();
-  if (!text) {
-    return;
-  }
-
-  const imagesetName = layer.value?.get_imageSet().get_name() ?? "imageset";
-  // safeName - get rid of file extensions and other special characters
-  const safeName =
-    imagesetName
-      .replace(/\.[^/.]+$/, "")
-      .replace(/[^a-z0-9_-]+/gi, "-")
-      .replace(/^-+|-+$/g, "") || "imageset";
-  const blob = new Blob([text], { type: "application/xml" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = `${safeName}.wtml`;
-  link.click();
-
-  URL.revokeObjectURL(url);
-}
-
-watch(
-  () => prop.imageset,
-  (newImageset) => {
-    if (newImageset) {
-      wtmlText.value = "";
-      onFirstLayerLoad(newImageset);
-    }
-  },
-);
-
-watch(
-  () => prop.wtmlUrl,
-  (newWtmlUrl) => {
-    if (newWtmlUrl) {
-      wtmlText.value = "";
-      loadWtml(newWtmlUrl);
-    }
-  },
-);
 </script>
 
 <style>
 #imageset-positioner-container {
   width: min(500px, 45vw);
-  max-height: 75svh;
-  overflow-y: auto;
   pointer-events: auto;
 }
 
@@ -455,15 +292,6 @@ watch(
 .wtml-warning {
   color: #ffd180;
   font-size: 0.85rem;
-}
-
-.updated-values-display {
-  margin-top: 1rem;
-  font-size: 0.9rem;
-}
-
-.wtml-export {
-  margin-top: 1rem;
 }
 
 .ip-marker {
@@ -490,24 +318,6 @@ watch(
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 0.5rem;
-}
-
-.wtml-export__button {
-  margin-top: 0;
-}
-
-.wtml-export__text {
-  width: 100%;
-  min-height: 14rem;
-  padding: 0.75rem;
-  color: white;
-  background-color: rgba(0, 0, 0, 0.8);
-  border: 1px solid white;
-  border-radius: 4px;
-  font-family: monospace;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  resize: vertical;
 }
 
 button.ip--reset-button {
