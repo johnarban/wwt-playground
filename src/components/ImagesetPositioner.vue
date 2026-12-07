@@ -66,15 +66,15 @@
 
         <span class="tool-label">This drag</span>
         <span
-          class="tool-mono"
+          class="tool-mono ip-readout"
           title="This drag (or the slider changes since the last one)"
         >
-          <span class="tool-muted">x</span> {{ offsetXArcmin.toFixed(2) }}′&ensp;<span class="tool-muted">y</span>
-          {{ offsetYArcmin.toFixed(2) }}′&ensp;<span class="tool-muted">rot</span> {{ angle.toFixed(2) }}°&ensp;<span
+          <span class="tool-muted">x</span> {{ offsetXArcmin.toFixed(4) }}′&ensp;<span class="tool-muted">y</span>
+          {{ offsetYArcmin.toFixed(4) }}′&ensp;<span class="tool-muted">rot</span> {{ angle.toFixed(4) }}°&ensp;<span
             class="tool-muted"
             >scale</span
           >
-          ×{{ imagesetScale.toFixed(4) }}
+          ×{{ imagesetScale.toFixed(6) }}
         </span>
 
         <template v-if="linked.length">
@@ -413,6 +413,10 @@ const fields = [
 
 .ip-linked {
   color: var(--tool-blue);
+}
+
+.ip-readout {
+  font-size: 0.6875rem;
 }
 
 .ip-fine {
