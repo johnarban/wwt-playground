@@ -2,6 +2,7 @@ import { ref, shallowRef } from "vue";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { D2R } from "@wwtelescope/astro";
 import { WWTControl, type ImageSetLayer, type Imageset } from "@wwtelescope/engine";
+import { ProjectionType } from "@wwtelescope/engine-types";
 import { changedAlignment, parseWtml, patchWtml, type Alignment, type WtmlImage } from "@/utils/wtmlEdit";
 import { imagesetToWtml } from "@/wtml";
 import { resetTileGeometry } from "@/edit_tile_cache";
@@ -35,6 +36,42 @@ function alignmentOf(iset: Imageset): Alignment {
   };
 }
 
+function setAlignment(iset: Imageset, a: Alignment) {
+  iset.set_centerX(a.CenterX);
+  iset.set_centerY(a.CenterY);
+  iset.set_rotation(a.Rotation);
+  iset.set_baseTileDegrees(a.BaseDegreesPerTile);
+  iset.set_offsetX(a.OffsetX);
+  iset.set_offsetY(a.OffsetY);
+  iset.set_bottomsUp(a.BottomsUp);
+  iset._computeMatrix();
+  resetTileGeometry(iset);
+}
+
+const wrap = (deg: number) => ((deg + 540) % 360) - 180;
+
+/** Where `p` goes when the sky turns, scales and shifts so that `from` lands on `to` (flat sky about `from`). */
+function carry(p: Alignment, from: Alignment, to: Alignment, tan: boolean): Alignment {
+  const theta = (to.Rotation - from.Rotation) * D2R;
+  const k = to.BaseDegreesPerTile / from.BaseDegreesPerTile;
+  const cosDec = Math.cos(from.CenterY * D2R);
+  // x to the west, y to the north, as the pin drag has it
+  const x = -wrap(p.CenterX - from.CenterX) * cosDec;
+  const y = p.CenterY - from.CenterY;
+  const nx = k * (x * Math.cos(theta) - y * Math.sin(theta));
+  const ny = k * (x * Math.sin(theta) + y * Math.cos(theta));
+  return {
+    ...p,
+    CenterX: to.CenterX - nx / cosDec,
+    CenterY: to.CenterY + ny,
+    Rotation: p.Rotation + (to.Rotation - from.Rotation),
+    BaseDegreesPerTile: p.BaseDegreesPerTile * k,
+    // a tan imageset's offsets are in degrees, so they scale with it. a skyImage's are pixels
+    OffsetX: tan ? p.OffsetX * k : p.OffsetX,
+    OffsetY: tan ? p.OffsetY * k : p.OffsetY,
+  };
+}
+
 export function useAlignStacks() {
   const store = engineStore();
 
@@ -48,10 +85,51 @@ export function useAlignStacks() {
   const layers = new Map<number, ImageSetLayer>();
   let nextId = 1;
 
+  // the linked group as it was when it last changed. the followers are moved from here by however
+  // much the active image has moved since, so moving it back puts them back exactly
+  // the linked images (by URL, as the engine knows them), on the sky or not: they move together
+  const linked = ref(new Set<string>());
+  const isLinked = (image: WtmlImage) => linked.value.has(image.url);
+  let snapshot: { active: Imageset; from: Alignment; followers: [Imageset, Alignment][] } | null = null;
+
   function updateActive() {
     const stack = stacks.value.find((s) => !s.locked);
     activeLayer.value = stack ? (layers.get(stack.id) ?? null) : null;
+    resnap();
   }
+
+  const activeImage = () => {
+    const stack = stacks.value.find((s) => !s.locked);
+    return stack && layers.has(stack.id) ? stack.images[stack.current] : undefined;
+  };
+
+  function resnap() {
+    snapshot = null;
+    const image = activeImage();
+    const active = image && isLinked(image) ? imagesetFor(image) : null;
+    if (!active) return;
+    const followers = [...linked.value]
+      .map((url) => WWTControl.singleton.getImageSetByUrl(url))
+      .filter((iset): iset is Imageset => !!iset && iset !== active)
+      .map((iset): [Imageset, Alignment] => [iset, alignmentOf(iset)]);
+    if (followers.length) snapshot = { active, from: alignmentOf(active), followers };
+  }
+
+  /** Move the linked images along with the active one. */
+  function follow() {
+    if (!snapshot || activeLayer.value?.get_imageSet() !== snapshot.active) return;
+    const { from, followers } = snapshot;
+    const to = alignmentOf(snapshot.active);
+    const home = to.CenterX === from.CenterX && to.CenterY === from.CenterY && to.Rotation === from.Rotation && to.BaseDegreesPerTile === from.BaseDegreesPerTile;
+    for (const [iset, p] of followers) {
+      setAlignment(iset, home ? p : carry(p, from, to, iset.get_projection() !== ProjectionType.skyImage));
+    }
+  }
+
+  const linkedCount = () => {
+    const image = activeImage();
+    return image && isLinked(image) ? linked.value.size - 1 : 0;
+  };
 
   function applyOrder() {
     // each goes to the end of the draw list, so the first stack ends up drawn last
@@ -183,6 +261,7 @@ export function useAlignStacks() {
   }
 
   function remove(stack: Stack) {
+    stack.images.forEach((image) => linked.value.delete(image.url));
     removeLayer(stack);
     stacks.value = stacks.value.filter((s) => s !== stack);
     updateActive();
@@ -204,6 +283,12 @@ export function useAlignStacks() {
     updateActive();
   }
 
+  function setLinked(image: WtmlImage, on: boolean) {
+    if (on) linked.value.add(image.url);
+    else linked.value.delete(image.url);
+    resnap();
+  }
+
   function setVisible(stack: Stack, visible: boolean) {
     stack.visible = visible;
     layers.get(stack.id)?.set_enabled(visible);
@@ -219,16 +304,7 @@ export function useAlignStacks() {
     const image = stack.images[stack.current];
     const iset = image && imagesetFor(image);
     if (!iset) return;
-    const o = image.original;
-    iset.set_centerX(o.CenterX);
-    iset.set_centerY(o.CenterY);
-    iset.set_rotation(o.Rotation);
-    iset.set_baseTileDegrees(o.BaseDegreesPerTile);
-    iset.set_offsetX(o.OffsetX);
-    iset.set_offsetY(o.OffsetY);
-    iset.set_bottomsUp(o.BottomsUp);
-    iset._computeMatrix();
-    resetTileGeometry(iset);
+    setAlignment(iset, image.original);
     tick.value++;
     // a new layer, so the positioner starts again from here
     select(stack, stack.current);
@@ -255,7 +331,12 @@ export function useAlignStacks() {
     stacks,
     error,
     activeLayer,
-    touch: () => tick.value++,
+    touch: () => {
+      follow();
+      tick.value++;
+    },
+    linkedCount,
+    isLinked,
     edited,
     editedCount,
     loadFile,
@@ -267,6 +348,7 @@ export function useAlignStacks() {
     goTo,
     goToActive,
     setLocked,
+    setLinked,
     setVisible,
     setOpacity,
     revert,

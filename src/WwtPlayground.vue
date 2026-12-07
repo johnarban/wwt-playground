@@ -48,6 +48,7 @@
           <div id="right-buttons">
             <ImagesetPositioner
               :layer="align.activeLayer.value"
+              :linked="align.linkedCount()"
               @change="align.touch"
               @go-to="align.goToActive"
             />

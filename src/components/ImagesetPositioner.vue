@@ -13,6 +13,17 @@
       >
         {{ layer.get_imageSet().get_name() }}
       </span>
+      <span
+        v-if="linked"
+        class="ip-linked"
+        title="The linked stacks' images move with this one"
+      >
+        <v-icon
+          icon="mdi-link-variant"
+          size="14"
+        />
+        +{{ linked }}
+      </span>
       <button
         class="tool-icon"
         aria-label="Go to image"
@@ -195,7 +206,7 @@ import { D2R, R2D } from "@wwtelescope/astro";
 import { ProjectionType } from "@wwtelescope/engine-types";
 import { useImageSetManipulation } from "@/imageset_manipulation";
 
-const props = defineProps<{ layer: ImageSetLayer | null }>();
+const props = defineProps<{ layer: ImageSetLayer | null; linked?: number }>();
 const emit = defineEmits<{ change: []; "go-to": [] }>();
 const layer = toRef(props, "layer");
 const store = engineStore();
@@ -404,6 +415,13 @@ const fields = [
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
+}
+
+.ip-linked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  color: var(--tool-accent);
 }
 
 .ip-drag-toggle {

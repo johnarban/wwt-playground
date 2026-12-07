@@ -58,7 +58,7 @@
         />
       </button>
       <button
-        :class="['tool-icon', { 'as-lock--open': !stack.locked }]"
+        :class="['tool-icon', { 'as-on': !stack.locked }]"
         :aria-pressed="!stack.locked"
         aria-label="Adjust this stack"
         :title="stack.locked ? 'Locked. Click to adjust this one (locks the others)' : 'Adjusting this one. Click to lock'"
@@ -103,6 +103,18 @@
         class="as-dot"
         title="Moved from where the file has it"
       />
+      <button
+        :class="['tool-icon', { 'as-on': align.isLinked(image) }]"
+        :aria-pressed="align.isLinked(image)"
+        :aria-label="`Link ${image.name}`"
+        :title="align.isLinked(image) ? 'Linked: moves with the other linked images. Click to unlink' : 'Link: linked images move together'"
+        @click="align.setLinked(image, !align.isLinked(image))"
+      >
+        <v-icon
+          :icon="align.isLinked(image) ? 'mdi-link-variant' : 'mdi-link-variant-off'"
+          size="16"
+        />
+      </button>
       <button
         class="tool-icon"
         aria-label="Go to image"
@@ -157,7 +169,19 @@
               title="Moved"
             />
           </button>
-        </li>
+          <button
+            :class="['tool-icon', { 'as-on': align.isLinked(entry) }]"
+            :aria-pressed="align.isLinked(entry)"
+            :aria-label="`Link ${entry.name}`"
+            :title="align.isLinked(entry) ? 'Linked: moves with the other linked images. Click to unlink' : 'Link: linked images move together'"
+            @click="align.setLinked(entry, !align.isLinked(entry))"
+          >
+            <v-icon
+              :icon="align.isLinked(entry) ? 'mdi-link-variant' : 'mdi-link-variant-off'"
+              size="16"
+            />
+          </button>
+    </li>
       </ul>
       <p
         v-if="hidden"
@@ -278,7 +302,7 @@ header .as-name {
   font-weight: 600;
 }
 
-.as-lock--open {
+.tool-icon.as-on {
   color: var(--tool-accent);
 }
 
@@ -327,11 +351,17 @@ header .as-name {
   scrollbar-width: thin;
 }
 
+.as-list > li {
+  display: flex;
+  align-items: center;
+}
+
 .as-choice {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  width: 100%;
   padding: 0.125rem 0.25rem;
   border-radius: 3px;
   color: white;
