@@ -118,10 +118,25 @@ const open = ref(true);
 // dragenter/leave fire for every child, so count them
 const dragDepth = ref(0);
 
+// backgrounds beyond the toolkit's. all but GLIMPSE are registered from public/backgrounds.wtml
+const extraBackgrounds = [
+  { name: "ROSAT Broad Band Count Map (X-Ray)", label: "X-Ray (ROSAT broad band)" },
+  { name: "CXC HiPS (Chandra)", label: "X-Ray (Chandra CXC HiPS)" },
+  { name: "XMM-Newton EPIC camera RGB composition", label: "X-Ray (XMM-Newton EPIC RGB)" },
+  // built into WWT already
+  { name: "GLIMPSE 360", label: "Infrared (Spitzer GLIMPSE 360)" },
+];
+store.waitForReady().then(() =>
+  store.loadImageCollection({ url: new URL("backgrounds.wtml", document.baseURI).href, loadChildFolders: false }),
+);
+
 // the background on the sky now, which may not be one of the list's
 const background = computed(() => store.backgroundImageset?.get_name() ?? "");
 const backgrounds = computed(() => {
-  const list = skyBackgroundImagesets.map((b) => ({ name: b.imagesetName, label: b.displayName }));
+  const list = [
+    ...skyBackgroundImagesets.map((b) => ({ name: b.imagesetName, label: b.displayName })),
+    ...extraBackgrounds,
+  ];
   return list.some((b) => b.name === background.value) || !background.value
     ? list
     : [{ name: background.value, label: background.value }, ...list];
