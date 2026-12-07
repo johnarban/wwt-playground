@@ -1,5 +1,5 @@
 import { ref, watch, type Ref } from "vue";
-import { ImageSetLayer, Imageset, Matrix3d, WWTControl } from "@wwtelescope/engine";
+import { ImageSetLayer, Imageset, WWTControl } from "@wwtelescope/engine";
 import { ImageSetType, BandPass, ProjectionType } from "@wwtelescope/engine-types";
 import { resetTileGeometry } from "./edit_tile_cache";
 
@@ -8,7 +8,7 @@ export function useImageSetManipulation(layer: Ref<ImageSetLayer | null>, update
   const offsetX = ref(0);
   const offsetY = ref(0);
   const scale = ref(1);
-  // mirror the image. it stands apart from commit/reset, since a tan imageset has nowhere to store it
+  // mirror the image (a skyImage only: a tiled imageset can't be mirrored). it stands apart from commit/reset
   const flipped = ref(false);
   let baseBottomsUp = false;
 
@@ -53,11 +53,6 @@ export function useImageSetManipulation(layer: Ref<ImageSetLayer | null>, update
       // tile center instead of its reference point. a skyImage's offsets are in pixels
       iset.set_offsetX(originalSettings.offsetX * scale.value);
       iset.set_offsetY(originalSettings.offsetY * scale.value);
-      // tan tiles ignore bottomsUp, so mirror the image plane in the matrix (a WTML can't hold this)
-      iset._computeMatrix();
-      if (flipped.value) {
-        iset.set_matrix(Matrix3d.multiplyMatrix(Matrix3d._scaling(1, 1, -1), iset.get_matrix()));
-      }
     }
     resetTileGeometry(iset);
 

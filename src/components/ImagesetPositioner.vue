@@ -14,15 +14,14 @@
         {{ layer.get_imageSet().get_name() }}
       </span>
       <span
-        v-if="linked"
+        v-if="linked.length"
         class="ip-linked"
-        title="The linked stacks' images move with this one"
       >
         <v-icon
           icon="mdi-link-variant"
           size="14"
         />
-        +{{ linked }}
+        +{{ linked.length }}
       </span>
       <button
         class="tool-icon"
@@ -37,6 +36,32 @@
       </button>
     </header>
 
+    <div
+      v-if="linked.length"
+      class="tool-row ip-moves-with"
+    >
+      <span>
+        <span class="tool-muted">Moves with: </span>
+        <template
+          v-for="(l, i) in linked"
+          :key="i"
+        >
+          {{ i ? ", " : "" }}{{ l.name }}<span
+            v-if="!l.shown"
+            class="tool-warning"
+          >
+            (not shown)</span
+          >
+        </template>
+      </span>
+      <button
+        class="tool-btn"
+        @click="emit('unlink-all')"
+      >
+        Unlink all
+      </button>
+    </div>
+
     <button
       class="tool-btn ip-drag-toggle"
       :aria-pressed="dragMode"
@@ -50,58 +75,36 @@
       {{ dragMode ? "Dragging on sky (Esc to stop)" : "Drag on sky" }}
     </button>
 
-    <div class="tool-row ip-line">
-      <span class="ip-label tool-muted">Pin</span>
-      <div
-        class="tool-segmented"
-        role="group"
-        aria-label="Pin"
+    <div class="tool-row">
+      <button
+        v-if="pin"
+        class="tool-btn"
+        @click="pin = null"
       >
-        <button
-          :aria-pressed="!pin"
-          title="No pin: a drag moves the image"
-          @click="pin = null"
-        >
-          None
-        </button>
-        <button
-          :aria-pressed="!!pin && pinSource === 'center'"
-          title="Pin the image center: a drag rotates/scales about it"
-          @click="pinAt(centerPoint(), 'center')"
-        >
-          Center
-        </button>
-        <button
-          :aria-pressed="!!pin && pinSource === 'drop'"
-          :disabled="!lastDrop"
-          title="Pin where the last drag ended"
-          @click="lastDrop && pinAt(lastDrop, 'drop')"
-        >
-          Last drop
-        </button>
-      </div>
-      <span class="tool-muted">or shift-click</span>
+        Remove pin
+      </button>
+      <button
+        v-else
+        class="tool-btn"
+        :aria-pressed="dropping"
+        title="Then click the sky where the pin goes"
+        @click="dropping = !dropping"
+      >
+        Drop pin
+      </button>
     </div>
-    <div
-      v-if="pin"
-      class="tool-row ip-line"
+    <p
+      v-if="dropping"
+      class="tool-muted ip-hint"
     >
-      <span class="ip-label tool-muted">About pin</span>
-      <div
-        class="tool-segmented"
-        role="group"
-        aria-label="A drag about the pin"
-      >
-        <button
-          v-for="c in constraints"
-          :key="c.value"
-          :aria-pressed="constraint === c.value"
-          @click="constraint = c.value"
-        >
-          {{ c.label }}
-        </button>
-      </div>
-    </div>
+      Click the sky to place the pin.
+    </p>
+    <p
+      v-else-if="dragMode"
+      class="tool-muted ip-hint"
+    >
+      {{ pin ? "A drag rotates + scales about the pin." : "A drag moves the image. Drop a pin (or shift-click) to rotate + scale about it." }}
+    </p>
 
     <div class="tool-row ip-line">
       <span
@@ -126,7 +129,8 @@
       <button
         class="tool-btn"
         :aria-pressed="flipped"
-        title="Mirror the image"
+        :disabled="!isSkyImage"
+        :title="isSkyImage ? 'Mirror the image' : 'A tiled imageset can\'t be mirrored (WTML has no way to say so)'"
         @click="flipped = !flipped"
       >
         <v-icon
@@ -153,6 +157,7 @@
           :step="f.step"
           :aria-label="f.label"
           @input="setField(f.model, $event)"
+          @keydown.stop
         />
         <input
           :value="f.model.value"
@@ -161,6 +166,7 @@
           :aria-label="`${f.label} value`"
           @input="setField(f.model, $event)"
           @keydown.stop
+          @wheel="($event.target as HTMLInputElement).blur()"
         />
       </label>
       <button
@@ -172,23 +178,10 @@
       </button>
     </details>
 
-    <p
-      v-if="flipped && !isSkyImage"
-      class="tool-warning"
-    >
-      A tiled imageset can't be flipped in WTML (the flip is baked into the tiles), so the exported WTML is not
-      flipped.
-    </p>
-
     <Teleport
       defer
       to="#main-content"
     >
-      <div
-        v-if="dragMode && lastDrop && !pin"
-        class="ip-marker"
-        :style="screenStyle(lastDrop)"
-      />
       <div
         v-if="pin"
         class="ip-marker ip-marker--pin"
@@ -199,15 +192,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, toRef, onBeforeUnmount } from "vue";
-import { type ImageSetLayer } from "@wwtelescope/engine";
+import { ref, computed, watch, toRef, onMounted, onBeforeUnmount } from "vue";
+import { type ImageSetLayer, type Imageset } from "@wwtelescope/engine";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { D2R, R2D } from "@wwtelescope/astro";
 import { ProjectionType } from "@wwtelescope/engine-types";
 import { useImageSetManipulation } from "@/imageset_manipulation";
 
-const props = defineProps<{ layer: ImageSetLayer | null; linked?: number }>();
-const emit = defineEmits<{ change: []; "go-to": [] }>();
+const props = withDefaults(
+  defineProps<{ layer: ImageSetLayer | null; linked?: { name: string; shown: boolean }[] }>(),
+  { linked: () => [] },
+);
+const emit = defineEmits<{ change: []; "go-to": []; "unlink-all": [] }>();
 const layer = toRef(props, "layer");
 const store = engineStore();
 
@@ -229,34 +225,29 @@ const isSkyImage = computed(() => layer.value?.get_imageSet().get_projection() =
 interface SkyPoint { ra: number; dec: number }
 const dragMode = ref(false);
 const pin = ref<SkyPoint | null>(null);
-const pinSource = ref<"center" | "drop" | "click">("click");
-type Constraint = "both" | "rotate" | "scale";
-const constraint = ref<Constraint>("both");
-const constraints: { value: Constraint; label: string }[] = [
-  { value: "both", label: "Rotate + scale" },
-  { value: "rotate", label: "Rotate" },
-  { value: "scale", label: "Scale" },
-];
-const lastDrop = ref<SkyPoint | null>(null);
+// Drop pin was clicked: the next click on the sky places the pin
+const dropping = ref(false);
 let dragStart: SkyPoint | null = null;
 
 watch(layer, () => {
   pin.value = null;
-  lastDrop.value = null;
-  if (!layer.value) dragMode.value = false;
+  dropping.value = false;
+  dragStart = null;
 });
+// a different image: dragging stops, so the next drag can't move it by surprise. a new layer for
+// the same image (a revert) keeps it, and so does the moment between the two layers
+let lastImageset: Imageset | undefined;
+watch(
+  () => layer.value?.get_imageSet(),
+  (iset) => {
+    if (!iset || iset === lastImageset) return;
+    if (lastImageset) dragMode.value = false;
+    lastImageset = iset;
+  },
+  { immediate: true },
+);
 
 const wrap = (deg: number) => ((deg + 540) % 360) - 180;
-
-function pinAt(p: SkyPoint, source: "center" | "drop" | "click") {
-  pin.value = p;
-  pinSource.value = source;
-}
-
-function centerPoint(): SkyPoint {
-  const iset = layer.value!.get_imageSet();
-  return { ra: iset.get_centerX(), dec: iset.get_centerY() };
-}
 
 function undo() {
   offsetX.value = 0;
@@ -271,13 +262,14 @@ function skyAt(e: PointerEvent): SkyPoint {
 }
 
 function onPointerDown(e: PointerEvent) {
-  if (!layer.value || e.button !== 0) return;
+  if (!layer.value || e.button !== 0 || !(dropping.value || dragMode.value)) return;
   // keep WWT from panning (preventDefault also stops the mousedown it pans on)
   e.stopPropagation();
   e.preventDefault();
-  // shift-click locks a point directly (e.g. the image center, to rotate about it)
-  if (e.shiftKey) {
-    pinAt(skyAt(e), "click");
+  // place the pin: after Drop pin, or a shift-click while dragging
+  if (dropping.value || e.shiftKey) {
+    pin.value = skyAt(e);
+    dropping.value = false;
     return;
   }
   (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -309,8 +301,8 @@ function onPointerMove(e: PointerEvent) {
   const r0 = Math.hypot(x0, y0);
   if (r0 < 1e-6) return; // grabbed the pin itself
 
-  const k = constraint.value === "rotate" ? 1 : Math.hypot(x1, y1) / r0;
-  const theta = constraint.value === "scale" ? 0 : Math.atan2(y1, x1) - Math.atan2(y0, x0);
+  const k = Math.hypot(x1, y1) / r0;
+  const theta = Math.atan2(y1, x1) - Math.atan2(y0, x0);
   // rotate + scale the image center about the pin
   const nx = k * (cx * Math.cos(theta) - cy * Math.sin(theta));
   const ny = k * (cx * Math.sin(theta) + cy * Math.cos(theta));
@@ -324,14 +316,18 @@ function onPointerMove(e: PointerEvent) {
 function onPointerUp(e: PointerEvent) {
   if (!dragStart) return;
   e.stopPropagation();
-  lastDrop.value = skyAt(e);
   dragStart = null;
 }
+
+// the drag ended without a pointerup we saw (another window, a menu): stop following the pointer
+const endDrag = () => (dragStart = null);
 
 // Esc cancels a drag in progress, or else stops dragging
 function onKeyDown(e: KeyboardEvent) {
   if (e.key !== "Escape") return;
-  if (dragStart) {
+  if (dropping.value) {
+    dropping.value = false;
+  } else if (dragStart) {
     undo();
     dragStart = null;
   } else {
@@ -339,28 +335,30 @@ function onKeyDown(e: KeyboardEvent) {
   }
 }
 
-function listen(on: boolean) {
-  const el = document.querySelector<HTMLElement>(".wwtelescope-component");
-  if (!el) return;
-  el.classList.toggle("ip-dragging", on);
-  if (on) {
-    el.addEventListener("pointerdown", onPointerDown, true);
-    el.addEventListener("pointermove", onPointerMove, true);
-    el.addEventListener("pointerup", onPointerUp, true);
-    window.addEventListener("keydown", onKeyDown);
-  } else {
-    el.removeEventListener("pointerdown", onPointerDown, true);
-    el.removeEventListener("pointermove", onPointerMove, true);
-    el.removeEventListener("pointerup", onPointerUp, true);
-    window.removeEventListener("keydown", onKeyDown);
-  }
-}
-
-watch(dragMode, listen);
-watch([dragMode, pin], () => {
-  document.querySelector(".wwtelescope-component")?.classList.toggle("ip-pinned", dragMode.value && !!pin.value);
+// the handlers check dragMode/dropping themselves, so they stay attached while this is mounted
+let canvas: HTMLElement | null = null;
+onMounted(() => {
+  canvas = document.querySelector<HTMLElement>(".wwtelescope-component");
+  canvas?.addEventListener("pointerdown", onPointerDown, true);
+  canvas?.addEventListener("pointermove", onPointerMove, true);
+  canvas?.addEventListener("pointerup", onPointerUp, true);
+  canvas?.addEventListener("lostpointercapture", endDrag, true);
+  window.addEventListener("keydown", onKeyDown);
 });
-onBeforeUnmount(() => dragMode.value && listen(false));
+onBeforeUnmount(() => {
+  canvas?.removeEventListener("pointerdown", onPointerDown, true);
+  canvas?.removeEventListener("pointermove", onPointerMove, true);
+  canvas?.removeEventListener("pointerup", onPointerUp, true);
+  canvas?.removeEventListener("lostpointercapture", endDrag, true);
+  window.removeEventListener("keydown", onKeyDown);
+});
+
+// the cursor over the sky says what a click will do
+watch([dragMode, dropping, pin], ([drag, drop, p]) => {
+  canvas?.classList.toggle("ip-dragging", drag && !drop);
+  canvas?.classList.toggle("ip-pinned", drag && !!p);
+  canvas?.classList.toggle("ip-dropping", drop);
+});
 
 function screenStyle(p: SkyPoint) {
   // read the camera so the markers follow pans and zooms
@@ -424,6 +422,10 @@ const fields = [
   color: var(--tool-accent);
 }
 
+.ip-moves-with {
+  justify-content: space-between;
+}
+
 .ip-drag-toggle {
   justify-content: flex-start;
   padding: 0.375rem 0.625rem;
@@ -434,8 +436,8 @@ const fields = [
   flex-wrap: wrap;
 }
 
-.ip-label {
-  width: 4.5rem;
+.ip-hint {
+  margin: 0;
 }
 
 .ip-readout {
@@ -487,6 +489,10 @@ const fields = [
 }
 
 .wwtelescope-component.ip-dragging.ip-pinned {
+  cursor: move;
+}
+
+.wwtelescope-component.ip-dropping {
   cursor: crosshair;
 }
 </style>

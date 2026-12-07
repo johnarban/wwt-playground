@@ -85,16 +85,24 @@ export function useAlignStacks() {
   const layers = new Map<number, ImageSetLayer>();
   let nextId = 1;
 
-  // the linked group as it was when it last changed. the followers are moved from here by however
-  // much the active image has moved since, so moving it back puts them back exactly
   // the linked images (by URL, as the engine knows them), on the sky or not: they move together
   const linked = ref(new Set<string>());
   const isLinked = (image: WtmlImage) => linked.value.has(image.url);
+  // the linked group as it was when it last changed. the followers are moved from here by however
+  // much the active image has moved since, so moving it back puts them back exactly
   let snapshot: { active: Imageset; from: Alignment; followers: [Imageset, Alignment][] } | null = null;
+
+  let lastActiveUrl: string | undefined;
 
   function updateActive() {
     const stack = stacks.value.find((s) => !s.locked);
     activeLayer.value = stack ? (layers.get(stack.id) ?? null) : null;
+    const image = activeImage();
+    if (image && image.url !== lastActiveUrl) {
+      lastActiveUrl = image.url;
+      // editing an image outside the group breaks the group, so it can't be moved by accident
+      if (!isLinked(image)) linked.value.clear();
+    }
     resnap();
   }
 
@@ -126,10 +134,23 @@ export function useAlignStacks() {
     }
   }
 
-  const linkedCount = () => {
+  /** The images that move with the active one, and whether each is on the sky. */
+  const linkedOthers = () => {
     const image = activeImage();
-    return image && isLinked(image) ? linked.value.size - 1 : 0;
+    if (!image || !isLinked(image)) return [];
+    return ([] as { name: string; shown: boolean }[]).concat(
+      ...stacks.value.map((s) =>
+        s.images
+          .filter((im) => im.url !== image.url && isLinked(im))
+          .map((im) => ({ name: im.name, shown: s.visible && s.images[s.current] === im })),
+      ),
+    );
   };
+
+  function unlinkAll() {
+    linked.value.clear();
+    resnap();
+  }
 
   function applyOrder() {
     // each goes to the end of the draw list, so the first stack ends up drawn last
@@ -219,8 +240,12 @@ export function useAlignStacks() {
     const parsed = parseWtml(text);
     // registers the imagesets, so a layer can be made for just the one on the sky
     await store.loadImageCollection({ url, loadChildFolders: false });
+    const urls = new Set(([] as string[]).concat(...stacks.value.map((s) => s.images.map((im) => im.url))));
+    const shared = parsed.images.filter((im) => urls.has(im.url)).map((im) => im.name);
     const stack = add({ fileName, name: parsed.name || fileName.replace(/\.(wtml|xml)$/i, ""), text, images: parsed.images });
     await select(stack, 0);
+    // the engine keeps one imageset per URL, so these move in both files
+    if (shared.length) error.value = `${fileName} shares ${shared.length} image(s) with a loaded file, so an edit to one moves both: ${shared.join(", ")}`;
   }
 
   async function loadFile(file: File) {
@@ -280,6 +305,8 @@ export function useAlignStacks() {
   /** Unlocking one stack locks all the others. */
   function setLocked(stack: Stack, locked: boolean) {
     stacks.value.forEach((s) => (s.locked = locked ? s === stack || s.locked : s !== stack));
+    // only what can be seen can be adjusted
+    if (!locked && !stack.visible) setVisible(stack, true);
     updateActive();
   }
 
@@ -292,6 +319,7 @@ export function useAlignStacks() {
   function setVisible(stack: Stack, visible: boolean) {
     stack.visible = visible;
     layers.get(stack.id)?.set_enabled(visible);
+    if (!visible && !stack.locked) setLocked(stack, true);
   }
 
   function setOpacity(stack: Stack, opacity: number) {
@@ -335,7 +363,8 @@ export function useAlignStacks() {
       follow();
       tick.value++;
     },
-    linkedCount,
+    linkedOthers,
+    unlinkAll,
     isLinked,
     edited,
     editedCount,

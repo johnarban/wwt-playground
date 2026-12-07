@@ -48,9 +48,10 @@
           <div id="right-buttons">
             <ImagesetPositioner
               :layer="align.activeLayer.value"
-              :linked="align.linkedCount()"
+              :linked="align.linkedOthers()"
               @change="align.touch"
               @go-to="align.goToActive"
+              @unlink-all="align.unlinkAll"
             />
             <AlignStacks :align="align" />
           </div>
