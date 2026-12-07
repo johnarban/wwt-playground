@@ -46,12 +46,12 @@
           </div>
           <div id="center-buttons"></div>
           <div id="right-buttons">
-            <AlignStacks :align="align" />
             <ImagesetPositioner
               :layer="align.activeLayer.value"
               @change="align.touch"
               @go-to="align.goToActive"
             />
+            <AlignStacks :align="align" />
           </div>
         </div>
 

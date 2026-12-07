@@ -1,78 +1,109 @@
 <template>
-  <details
+  <!-- dropping is a pointer-only extra: Add WTML is the keyboard path -->
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+  <section
     id="align-stacks"
-    open
+    :class="['tool-panel', { 'stacks--over': dragDepth > 0 }]"
+    aria-label="Stacks"
+    @dragenter.prevent="dragDepth++"
+    @dragover.prevent
+    @dragleave="dragDepth--"
+    @drop.prevent="onDrop"
   >
-    <summary>Stacks</summary>
-
-    <label class="cl-row">
-      Background
-      <select
-        v-model="background"
-        @change="setBackground"
-      >
-        <option value="">(unchanged)</option>
-        <option
-          v-for="b in skyBackgroundImagesets"
-          :key="b.imagesetName"
-          :value="b.imagesetName"
-        >
-          {{ b.displayName }}
-        </option>
-      </select>
-    </label>
-
-    <div class="cl-row">
-      <input
-        v-model="url"
-        type="text"
-        aria-label="WTML URL"
-        placeholder="WTML URL"
-        @keydown.enter="addFromUrl"
-        @keydown.stop
-      />
+    <header class="tool-row">
       <button
-        class="cl-button"
-        :disabled="!url.trim()"
-        @click="addFromUrl"
+        class="tool-icon"
+        :aria-expanded="open"
+        :aria-label="open ? 'Collapse stacks' : 'Expand stacks'"
+        @click="open = !open"
       >
-        Load/add WTML
+        <v-icon
+          :icon="open ? 'mdi-chevron-down' : 'mdi-chevron-right'"
+          size="16"
+        />
       </button>
-    </div>
-    <!-- dropping is a pointer-only extra. the file input inside is the keyboard path -->
-    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
-    <label
-      class="cl-drop"
-      :class="{ over: isOver }"
-      @dragenter.prevent="isOver = true"
-      @dragover.prevent="isOver = true"
-      @dragleave="isOver = false"
-      @drop.prevent="onDrop"
-    >
-      Drop a WTML file here, or click to choose one.
-      <input
-        class="visually-hidden"
-        type="file"
-        accept=".wtml,.xml"
-        multiple
-        @change="addFromFile"
-      />
-    </label>
+      <span class="stacks-title">Stacks</span>
+      <span class="tool-muted">{{ align.stacks.value.length || "" }}</span>
+      <label
+        class="tool-btn stacks-add"
+        title="Load WTML files, each into its own stack (or drop them on this panel)"
+      >
+        <v-icon
+          icon="mdi-plus"
+          size="14"
+        />
+        Add WTML
+        <input
+          class="stacks-file"
+          type="file"
+          accept=".wtml,.xml"
+          multiple
+          @change="addFromFile"
+        />
+      </label>
+    </header>
 
-    <p
-      v-if="align.error.value"
-      class="wtml-warning"
-      role="alert"
+    <div
+      v-show="open"
+      class="stacks-body"
     >
-      {{ align.error.value }}
-    </p>
-    <AlignStack
-      v-for="stack in align.stacks.value"
-      :key="stack.id"
-      :stack="stack"
-      :align="align"
-    />
-  </details>
+      <div class="tool-row">
+        <input
+          v-model="url"
+          class="stacks-url"
+          type="text"
+          aria-label="WTML URL"
+          placeholder="or a WTML URL"
+          @keydown.enter="addFromUrl"
+          @keydown.stop
+        />
+        <button
+          class="tool-btn"
+          :disabled="!url.trim()"
+          @click="addFromUrl"
+        >
+          Load
+        </button>
+      </div>
+      <label class="tool-row">
+        <span class="tool-muted">Background</span>
+        <select
+          v-model="background"
+          class="stacks-background"
+          @change="setBackground"
+        >
+          <option value="">(unchanged)</option>
+          <option
+            v-for="b in skyBackgroundImagesets"
+            :key="b.imagesetName"
+            :value="b.imagesetName"
+          >
+            {{ b.displayName }}
+          </option>
+        </select>
+      </label>
+
+      <p
+        v-if="align.error.value"
+        class="tool-warning"
+        role="alert"
+      >
+        {{ align.error.value }}
+      </p>
+      <p
+        v-if="!align.stacks.value.length"
+        class="tool-muted stacks-empty"
+      >
+        Drop .wtml files here. Each becomes a stack; unlock one to adjust it.
+      </p>
+      <AlignStack
+        v-for="stack in align.stacks.value"
+        :key="stack.id"
+        :stack="stack"
+        :align="align"
+      />
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -87,7 +118,9 @@ const props = defineProps<{ align: ReturnType<typeof useAlignStacks> }>();
 const store = engineStore();
 const background = ref("");
 const url = ref("");
-const isOver = ref(false);
+const open = ref(true);
+// dragenter/leave fire for every child, so count them
+const dragDepth = ref(0);
 
 function setBackground() {
   if (background.value) store.setBackgroundImageByName(background.value);
@@ -110,55 +143,38 @@ function addFromFile(e: Event) {
 }
 
 function onDrop(e: DragEvent) {
-  isOver.value = false;
+  dragDepth.value = 0;
   addFiles(e.dataTransfer?.files);
 }
 </script>
-
 <style>
 #align-stacks {
-  width: min(500px, 45vw);
-  padding: 0.5rem;
-  background-color: rgba(0, 0, 0, 0.5);
-  pointer-events: auto;
-}
-
-#align-stacks .cl-row {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
+  flex-direction: column;
+  gap: 0.375rem;
 }
 
-#align-stacks input[type="text"] {
-  flex: 1;
-  min-width: 0;
-  padding: 0.25rem 0.5rem;
-  color: white;
-  border: 1px solid white;
-  border-radius: 4px;
+#align-stacks.stacks--over {
+  outline: 2px dashed var(--tool-accent);
+  outline-offset: -2px;
 }
 
-#align-stacks select {
-  flex: 1;
-  color: white;
-  background-color: black;
-  border: 1px solid white;
-  border-radius: 4px;
+.stacks-title {
+  font-weight: 600;
 }
 
-.cl-drop {
-  display: block;
-  margin: 0.5rem 0;
-  padding: 0.75rem;
-  text-align: center;
-  border: 2px dashed white;
-  border-radius: 4px;
+.stacks-add {
+  position: relative;
+  margin-left: auto;
   cursor: pointer;
 }
 
+.stacks-add:focus-within {
+  outline: 2px solid white;
+}
+
 /* still focusable, so the upload works from the keyboard */
-.cl-drop .visually-hidden {
+.stacks-file {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -166,24 +182,22 @@ function onDrop(e: DragEvent) {
   clip-path: inset(50%);
 }
 
-.cl-drop {
-  position: relative;
+.stacks-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
 }
 
-.cl-drop.over {
-  background-color: rgba(255, 255, 255, 0.25);
+.stacks-url,
+.stacks-background {
+  flex: 1;
 }
 
-.cl-button {
-  padding: 0.25rem 0.75rem;
-  color: white;
-  background-color: black;
-  border: 1px solid white;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-#align-stacks .align-stack {
-  margin-top: 0.5rem;
+.stacks-empty {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px dashed var(--tool-line);
+  border-radius: 5px;
+  text-align: center;
 }
 </style>

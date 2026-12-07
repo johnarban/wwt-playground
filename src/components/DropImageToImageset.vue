@@ -147,7 +147,7 @@ function clearFiles() {
 
 <style>
 #drop-target {
-  width: min(24rem, 40vw);
+  width: min(16rem, 40vw);
 }
 
 #drop-zone {
@@ -155,12 +155,12 @@ function clearFiles() {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 8rem;
-  padding: 1em;
-  border: 1px dashed #cccccc;
-  border-radius: 4px;
-  color: #dddddd;
-  background-color: rgba(0, 0, 0, 0.5);
+  padding: 0.75rem;
+  border: 1px dashed var(--tool-line);
+  border-radius: 6px;
+  color: var(--tool-muted);
+  background-color: var(--tool-bg);
+  font-size: 0.8125rem;
   cursor: pointer;
   pointer-events: auto;
   text-align: center;
@@ -172,9 +172,8 @@ function clearFiles() {
 }
 
 #drop-zone.over {
-  border-color: #007bff;
-  color: black;
-  background-color: #e0f0ff;
+  border-color: var(--tool-accent);
+  color: white;
   transition:
     background-color 0.3s,
     border-color 0.3s;

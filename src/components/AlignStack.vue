@@ -1,13 +1,15 @@
 <template>
   <section
-    :class="['align-stack', { unlocked: !stack.locked }]"
+    :class="['as', { 'as--unlocked': !stack.locked }]"
     :aria-label="stack.name"
   >
-    <header class="align-stack__row">
+    <header class="tool-row">
       <button
+        class="tool-icon"
         :aria-expanded="open"
         :disabled="stack.images.length < 2"
         :aria-label="open ? 'Hide images' : 'Pick an image'"
+        :title="open ? 'Hide images' : 'Pick an image'"
         @click="open = !open"
       >
         <v-icon
@@ -16,12 +18,14 @@
         />
       </button>
       <span
-        class="align-stack__name"
+        class="as-name"
         :title="stack.fileName"
       >
         {{ stack.name }}
       </span>
+      <span class="tool-muted">{{ stack.current + 1 }}/{{ stack.images.length }}</span>
       <button
+        class="tool-icon"
         aria-label="Draw above"
         title="Draw above"
         @click="align.move(stack, -1)"
@@ -32,6 +36,7 @@
         />
       </button>
       <button
+        class="tool-icon"
         aria-label="Draw below"
         title="Draw below"
         @click="align.move(stack, 1)"
@@ -42,6 +47,7 @@
         />
       </button>
       <button
+        class="tool-icon"
         :aria-label="stack.visible ? 'Hide' : 'Show'"
         :title="stack.visible ? 'Hide' : 'Show'"
         @click="align.setVisible(stack, !stack.visible)"
@@ -52,8 +58,10 @@
         />
       </button>
       <button
-        :aria-pressed="stack.locked"
-        :title="stack.locked ? 'Locked. Unlock to move it (locks the others)' : 'Unlocked: this one moves'"
+        :class="['tool-icon', { 'as-lock--open': !stack.locked }]"
+        :aria-pressed="!stack.locked"
+        aria-label="Adjust this stack"
+        :title="stack.locked ? 'Locked. Click to adjust this one (locks the others)' : 'Adjusting this one. Click to lock'"
         @click="align.setLocked(stack, !stack.locked)"
       >
         <v-icon
@@ -62,12 +70,13 @@
         />
       </button>
       <button
+        :class="['tool-icon', { 'as-close--confirm': confirming }]"
         :aria-label="confirming ? 'Click again to close, dropping its edits' : 'Close'"
         :title="confirming ? 'Click again to close, dropping its edits' : 'Close'"
         @click="close"
       >
         <v-icon
-          :icon="confirming ? 'mdi-alert' : 'mdi-close'"
+          icon="mdi-close"
           size="16"
         />
       </button>
@@ -75,11 +84,27 @@
 
     <div
       v-if="image"
-      class="align-stack__row"
+      class="tool-row as-current"
     >
-      <span class="align-stack__name">{{ image.name }}{{ align.edited(image) ? " (edited)" : "" }}</span>
-      <span>{{ stack.current + 1 }}/{{ stack.images.length }}</span>
+      <img
+        v-if="image.thumbnail"
+        class="as-thumb"
+        :src="image.thumbnail"
+        alt=""
+      />
+      <span
+        class="as-name"
+        :title="image.name"
+      >
+        {{ image.name }}
+      </span>
+      <span
+        v-if="align.edited(image)"
+        class="as-dot"
+        title="Moved from where the file has it"
+      />
       <button
+        class="tool-icon"
         aria-label="Go to image"
         title="Go to image"
         @click="align.goTo(image)"
@@ -91,68 +116,98 @@
       </button>
     </div>
 
-    <input
-      v-if="open && stack.images.length > 8"
-      v-model="filter"
-      type="search"
-      placeholder="Filter images"
-      aria-label="Filter images"
-      @keydown.stop
-    />
-    <ul
+    <div
       v-if="open"
-      class="align-stack__list"
+      class="as-picker"
     >
-      <li
-        v-for="{ entry, i } in choices"
-        :key="i"
-      >
-        <button
-          :aria-current="i === stack.current"
-          :class="{ current: i === stack.current }"
-          @click="align.select(stack, i)"
+      <input
+        v-if="stack.images.length > 8"
+        v-model="filter"
+        class="as-filter"
+        type="search"
+        placeholder="Filter images"
+        aria-label="Filter images"
+        @keydown.stop
+      />
+      <ul class="as-list">
+        <li
+          v-for="{ entry, i } in choices"
+          :key="i"
         >
-          <img
-            v-if="entry.thumbnail"
-            :src="entry.thumbnail"
-            alt=""
-            loading="lazy"
-          />
-          {{ entry.name }}{{ align.edited(entry) ? " •" : "" }}
-        </button>
-      </li>
-    </ul>
+          <button
+            :class="['as-choice', { 'as-choice--current': i === stack.current }]"
+            :aria-current="i === stack.current"
+            @click="align.select(stack, i)"
+          >
+            <img
+              v-if="entry.thumbnail"
+              class="as-thumb"
+              :src="entry.thumbnail"
+              alt=""
+              loading="lazy"
+            />
+            <span
+              v-else
+              class="as-thumb"
+            />
+            <span class="as-name">{{ entry.name }}</span>
+            <span
+              v-if="align.edited(entry)"
+              class="as-dot"
+              title="Moved"
+            />
+          </button>
+        </li>
+      </ul>
+      <p
+        v-if="hidden"
+        class="tool-muted as-more"
+      >
+        {{ hidden }} more: filter to find them
+      </p>
+    </div>
 
-    <p v-if="open && hidden">{{ hidden }} more: filter to find them</p>
-    <div class="align-stack__row">
-      <label class="align-stack__opacity">
-        Opacity {{ stack.opacity.toFixed(2) }}
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          :value="stack.opacity"
-          @input="align.setOpacity(stack, +($event.target as HTMLInputElement).value)"
-        />
-      </label>
+    <div class="tool-row as-footer">
+      <v-icon
+        class="tool-muted"
+        icon="mdi-circle-half-full"
+        size="14"
+        aria-hidden="true"
+      />
+      <input
+        class="as-opacity"
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        aria-label="Opacity"
+        :value="stack.opacity"
+        @input="align.setOpacity(stack, +($event.target as HTMLInputElement).value)"
+      />
+      <span class="tool-muted as-opacity-value">{{ Math.round(stack.opacity * 100) }}%</span>
       <button
+        class="tool-btn"
         :disabled="!image || !align.edited(image)"
-        title="Put this image back where the file had it"
+        title="Put this image back where the file has it"
         @click="align.revert(stack)"
       >
         Revert
       </button>
       <button
-        :title="`Download ${stack.fileName}, changing only the alignment of edited images`"
+        class="tool-btn"
+        :title="`Download ${stack.fileName}, changing only the alignment of moved images`"
         @click="align.exportStack(stack)"
       >
+        <v-icon
+          icon="mdi-download"
+          size="14"
+        />
         Export{{ edits ? ` (${edits})` : "" }}
       </button>
     </div>
     <p
       v-if="sessionOnly"
-      class="wtml-warning"
+      class="tool-warning"
     >
       This image only exists in this browser tab (a blob: URL). Host it and replace the ImageSet Url in the exported
       WTML.
@@ -195,61 +250,117 @@ function close() {
   timer = window.setTimeout(() => (confirming.value = false), 3000);
 }
 </script>
-
 <style>
-.align-stack {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 4px;
-}
-
-.align-stack.unlocked {
-  border-color: #ffd180;
-}
-
-.align-stack__row {
+.as {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 0.25rem;
+  padding: 0.25rem 0.375rem 0.375rem;
+  border: 1px solid var(--tool-line);
+  border-radius: 5px;
 }
 
-.align-stack__name {
+/* the one being adjusted */
+.as--unlocked {
+  border-color: var(--tool-accent);
+  box-shadow: inset 3px 0 0 var(--tool-accent);
+}
+
+.as-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-align: left;
 }
 
-.align-stack__list {
+header .as-name {
+  font-weight: 600;
+}
+
+.as-lock--open {
+  color: var(--tool-accent);
+}
+
+.as-close--confirm {
+  background: #a33a3a;
+  color: white;
+}
+
+.as-current {
+  padding-left: 0.25rem;
+}
+
+.as-thumb {
+  flex: none;
+  width: 2.25rem;
+  height: 1.5rem;
+  border-radius: 3px;
+  background: var(--tool-field);
+  object-fit: cover;
+}
+
+.as-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--tool-accent);
+}
+
+.as-picker {
+  border-top: 1px solid var(--tool-line);
+  padding-top: 0.25rem;
+}
+
+.as-filter {
+  width: 100%;
+  margin-bottom: 0.25rem;
+}
+
+.as-list {
   max-height: 12rem;
-  overflow-y: auto;
-  list-style: none;
+  margin: 0;
   padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
-.align-stack__list button {
+.as-choice {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   width: 100%;
+  padding: 0.125rem 0.25rem;
+  border-radius: 3px;
+  color: white;
   text-align: left;
 }
 
-.align-stack__list button.current {
-  background-color: rgba(255, 255, 255, 0.2);
+.as-choice:hover {
+  background: var(--tool-hover);
 }
 
-.align-stack__list img {
-  width: 32px;
-  height: 20px;
-  object-fit: cover;
+.as-choice--current {
+  background: color-mix(in srgb, var(--tool-accent) 25%, transparent);
 }
 
-.align-stack__opacity {
-  display: flex;
+.as-more {
+  margin: 0.25rem 0 0;
+}
+
+.as-footer {
+  padding-left: 0.25rem;
+}
+
+.as-opacity {
   flex: 1;
-  gap: 0.25rem;
+}
+
+.as-opacity-value {
+  width: 2.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 </style>
