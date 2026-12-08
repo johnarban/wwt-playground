@@ -66,6 +66,7 @@
         >
           <!-- Gallery: search and the view filter apply to every WTML below -->
           <section
+            v-show="mode === 'lists'"
             class="ui-panel gallery-panel"
             aria-label="Imagesets"
           >
@@ -186,11 +187,30 @@
 
         <!-- Selection lists: each one builds a WTML. New picks go into the active list. -->
         <div
+          v-if="isLists"
           class="selection-stack"
           :style="{ '--gallery-height': `${galleryHeight}px` }"
         >
           <div class="ui-panel selection-toolbar">
             <span class="ui-label">Lists</span>
+            <div
+              class="ui-segmented"
+              role="group"
+              aria-label="Mode"
+            >
+              <button
+                :aria-pressed="mode === 'lists'"
+                @click="mode = 'lists'"
+              >
+                Lists
+              </button>
+              <button
+                :aria-pressed="mode === 'align'"
+                @click="mode = 'align'"
+              >
+                Align
+              </button>
+            </div>
             <span
               v-if="loadError"
               class="load-error"
@@ -261,11 +281,79 @@
           />
         </div>
 
+        <!-- Align: each loaded WTML is a stack with one image on the sky; the unlocked stack can be adjusted. -->
+        <div
+          v-else
+          class="selection-stack"
+        >
+          <div class="ui-panel selection-toolbar">
+            <span class="ui-label">Align</span>
+            <span
+              v-if="align.error.value"
+              class="load-error"
+              role="alert"
+            >{{ align.error.value }}</span>
+            <div
+              class="ui-segmented"
+              role="group"
+              aria-label="Mode"
+            >
+              <button
+                :aria-pressed="mode === 'lists'"
+                @click="mode = 'lists'"
+              >
+                Lists
+              </button>
+              <button
+                :aria-pressed="mode === 'align'"
+                @click="mode = 'align'"
+              >
+                Align
+              </button>
+            </div>
+            <button
+              class="ui-btn"
+              title="Load a WTML file into a new stack"
+              @click="alignFileInput?.click()"
+            >
+              <v-icon
+                icon="mdi-folder-open-outline"
+                size="15"
+              />
+              Load WTML
+            </button>
+            <input
+              ref="alignFileInput"
+              type="file"
+              accept=".wtml,.xml"
+              aria-label="WTML file"
+              multiple
+              hidden
+              @change="onAlignFiles"
+            >
+          </div>
+          <AlignStack
+            v-for="stack in align.stacks.value"
+            :key="stack.id"
+            :stack="stack"
+            @select="(i) => align.select(stack, i)"
+            @delta="(key, value) => align.setDelta(stack, key, value)"
+            @opacity="(value) => align.setOpacity(stack, value)"
+            @visible="(show) => align.setVisible(stack, show)"
+            @lock="(locked) => align.setLocked(stack, locked)"
+            @move="(delta) => align.move(stack, delta)"
+            @go-to="(image) => align.goTo(image)"
+            @reset="align.reset(stack)"
+            @export="align.exportStack(stack)"
+            @close="align.remove(stack)"
+          />
+        </div>
+
         <!-- Bottom row: project / funder logos. -->
         <div id="bottom-content">
           <div class="left-stack">
           <FaderPanel
-            v-if="selected.length"
+            v-if="mode === 'lists' && selected.length"
             :places="fadeable"
             :opacity="opacity"
             @set-opacity="setOpacity"
@@ -392,6 +480,8 @@ import FolderView from "./components/FolderView.vue";
 import SelectionList from "./components/SelectionList.vue";
 import SimbadResolver from "./components/SimbadResolver.vue";
 import FaderPanel from "./components/FaderPanel.vue";
+import AlignStack from "./components/AlignStack.vue";
+import { useAlignStacks } from "./composables/useAlignStacks";
 import { useLayerOrdering } from "./composables/useLayerOrdering";
 import WWTTrackedContent from "./components/WWTTrackedContent.vue";
 import { useTrackedElements } from "./composables/useTrackedElements";
@@ -451,6 +541,18 @@ const positionSet = ref(false);
 const accentColor = ref("#306C9F");
 const accentColor2 = ref("#FC9954");
 const buttonColor = ref("#ffffff");
+
+// Lists: pick images from the gallery and export them. Align: load WTML files and adjust their images.
+const mode = useLocalStorage<"lists" | "align">("wwt-playground:mode", "align");
+const isLists = computed(() => mode.value === "lists");
+const align = useAlignStacks();
+const alignFileInput = ref<HTMLInputElement>();
+async function onAlignFiles(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const files = [...(input.files ?? [])];
+  input.value = ""; // so the same file can be loaded again
+  for (const file of files) await align.load(file);
+}
 
 const wtmlUrls = ref<string[]>([]);
 
@@ -546,7 +648,9 @@ const showMarkers = ref(true);
 const markerMaxFov = ref(10);
 // markers are on but the view is too wide for them
 const markersWaiting = computed(() => showMarkers.value && store.zoomDeg / 6 > markerMaxFov.value);
-const markersOn = computed(() => showMarkers.value && !showSplashScreen.value && store.zoomDeg / 6 <= markerMaxFov.value);
+const markersOn = computed(
+  () => mode.value === "lists" && showMarkers.value && !showSplashScreen.value && store.zoomDeg / 6 <= markerMaxFov.value,
+);
 
 /* "In view" = the places whose markers are on screen right now (the tracked-elements composable shows
    those with display: block). Read after camera moves and active-set changes, at most every 500 ms. */
@@ -671,7 +775,7 @@ watch(selected, (places) => {
         loadingLayers.delete(key);
         if (!selectedKeys.value.has(key)) return store.deleteLayer(layer.id); // removed while loading
         layers.set(key, layer);
-        layer.set_enabled(visible[key]);
+        layer.set_enabled(visible[key] && mode.value === "lists");
         layer.set_opacity(opacity[key] ?? 1);
         applyLayerOrder();
       });
@@ -866,6 +970,9 @@ watch([allPlaces, restored], ([places, done]) => {
   }
   if (entries.length) newList("Comparison", entries.map((e) => byKey.get(e.key)!));
 });
+
+// the lists' images only show in Lists mode
+watch(mode, (m) => layers.forEach((layer, key) => layer.set_enabled(m === "lists" && visible[key])));
 
 const ready = computed(() => layersLoaded.value && positionSet.value);
 
